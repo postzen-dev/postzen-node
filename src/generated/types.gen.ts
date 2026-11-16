@@ -2,7 +2,7 @@
 
 export type CommentAutomation = {
     /**
-     * Connected Instagram account id. Immutable after creation.
+     * Connected Instagram account, Facebook Page or TikTok business account id. Immutable after creation.
      */
     accountId: string;
     /**
@@ -13,13 +13,16 @@ export type CommentAutomation = {
      * Trimmed name.
      */
     name: string;
+    /**
+     * story_reply is Instagram only; on a Facebook Page or TikTok it returns 400 unsupported.
+     */
     trigger: 'comment' | 'story_reply';
     /**
-     * Instagram media or story id. Mutually exclusive with postId; omit both for account-wide matching.
+     * Instagram media or story id, or Facebook post id (`{pageId}_{postId}`; the bare post id matches too). Mutually exclusive with postId; omit both for account-wide matching.
      */
     platformPostId?: string;
     /**
-     * Owned PostZen post with an Instagram target on this account. Resolves providerPostId at match time, including posts not yet published. Mutually exclusive with platformPostId.
+     * Owned PostZen post with a target on this account's platform. Resolves providerPostId at match time, including posts not yet published. Mutually exclusive with platformPostId.
      */
     postId?: string;
     postTitle?: string;
@@ -37,32 +40,44 @@ export type CommentAutomation = {
      */
     typoTolerance: boolean;
     /**
-     * Plain text: at most 1000 UTF-8 bytes. With buttons: at most 640 characters.
+     * Plain text: at most 1000 UTF-8 bytes. With buttons: at most 640 characters. Empty string on TikTok.
      */
     dmMessage: string;
     /**
-     * Same limits as dmMessage. Uniform random choice from the base message and variations.
+     * Same limits as dmMessage. Uniform random choice from the base message and variations. Not supported on TikTok (400 unsupported).
      */
     dmMessageVariations: Array<string>;
+    /**
+     * Not supported on TikTok (400 unsupported).
+     */
     buttons: Array<CommentAutomationButton>;
+    /**
+     * Not supported on TikTok (400 unsupported).
+     */
     template?: CommentAutomationTemplate;
     /**
-     * Optional public reply, sent only after successful comment DM. Ignored for story_reply.
+     * Public reply under the comment. Supports {{first_name}}, {{name}} and {{username}}; an unknown value is left out. Instagram and Facebook: optional, sent only after a successful comment DM, ignored for story_reply. TikTok: required (cannot be cleared), and it is the only thing the automation sends.
      */
     commentReply?: string;
     /**
-     * Uniform random choice independent of the DM.
+     * Uniform random choice independent of the DM. Placeholders work as in commentReply.
      */
     commentReplyVariations: Array<string>;
+    /**
+     * Not supported on TikTok (400 unsupported).
+     */
     dmDelaySeconds: number;
     /**
-     * Effective delay is max(dmDelaySeconds, commentReplyDelaySeconds).
+     * Effective delay is max(dmDelaySeconds, commentReplyDelaySeconds). On TikTok the reply waits this long plus a few seconds of jitter.
      */
     commentReplyDelaySeconds: number;
     isActive: boolean;
     linkTracking: false;
     id: string;
-    platform: 'instagram';
+    /**
+     * tiktok automations only post a public reply.
+     */
+    platform: 'instagram' | 'facebook' | 'tiktok';
     alsoMatchInDms: false;
     stats: {
         totalTriggered: number;
@@ -71,11 +86,17 @@ export type CommentAutomation = {
     };
     createdAt: string;
     updatedAt: string;
+    /**
+     * Not supported on TikTok (400 unsupported).
+     */
     audience: CommentAutomationAudience;
     /**
-     * The Opening DM that actually goes out: the stored one, the defaults when `audience` filters by followers, or null when off.
+     * The Opening DM that actually goes out: the stored one, the defaults when `audience` filters by followers, or null when off. Not supported on TikTok (400 unsupported).
      */
     openingDm: CommentAutomationOpeningDm;
+    /**
+     * Not supported on TikTok (400 unsupported).
+     */
     followGate?: CommentAutomationFollowGate;
     /**
      * The email capture step with defaults filled in, or null when off.
@@ -85,6 +106,18 @@ export type CommentAutomation = {
      * The follow-up DM with defaults filled in, or null when off.
      */
     followUp: CommentAutomationFollowUp;
+    /**
+     * Both flags are always present; false when off.
+     */
+    actions: CommentAutomationActions;
+    /**
+     * Always present; {mode: once} when not set.
+     */
+    repeatPolicy: CommentAutomationRepeatPolicy;
+    /**
+     * When the automation was last switched on. Comments posted before it are never answered.
+     */
+    activatedAt: string;
 };
 
 export type CommentAutomationButton = {
@@ -97,11 +130,25 @@ export type CommentAutomationButton = {
 };
 
 /**
- * Maximum 100 automations per user; at most one active per-post automation for each account and post reference. alsoMatchInDms, clickTag and linkTracking:true return 400 unsupported. Instagram only. A comment permits one private reply ever, within 7 days. Story replies use normal DMs inside the 24-hour messaging window. Buttons and image cards (template) fall back to text with title and URL lines if Meta rejects the template. Reconnect the account on 403 platformCapabilityMissing to grant instagram_business_manage_comments and instagram_business_manage_messages.
+ * Extra actions on the matched comment. They run once, after the first DM attempt for the comment, never change the DM's outcome, and record their own outcome on the log as likeStatus and hideStatus.
+ */
+export type CommentAutomationActions = {
+    /**
+     * Like the comment as the Page. Facebook only: true on an Instagram automation returns 400 unsupported.
+     */
+    likeComment?: boolean;
+    /**
+     * Hide the comment, so only its author still sees it.
+     */
+    hideComment?: boolean;
+};
+
+/**
+ * Maximum 100 automations per user; at most one active per-post automation for each account and post reference. alsoMatchInDms, clickTag and linkTracking:true return 400 unsupported. On a Facebook Page, trigger story_reply, audience, followGate, emailCapture and followUp also return 400 unsupported; actions.likeComment is Facebook only. Instagram accounts and Facebook Pages. A comment permits one private reply ever, within 7 days. Story replies (Instagram only) use normal DMs inside the 24-hour messaging window. Buttons and image cards (template) fall back to text with title and URL lines if Meta rejects the template. Reconnect the account on 403 platformCapabilityMissing to grant instagram_business_manage_comments and instagram_business_manage_messages on Instagram, or pages_messaging and pages_manage_metadata on a Facebook Page (plus pages_manage_engagement when commentReply is set). TikTok business accounts (connected through the TikTok Business app with comment access): the automation only posts a PUBLIC reply under the matching comment, because TikTok has no private reply to a comment. On TikTok, commentReply is required; trigger must be comment; dmMessage, dmMessageVariations, buttons, template, audience, followGate, openingDm, emailCapture, followUp and dmDelaySeconds return 400 unsupported (on PATCH, null or an empty array is accepted as a no-op). Replies are capped at 100 per account per hour; over the cap a reply waits and is skipped as reply_rate_limited after 6 hours. A TikTok account connected without comment access returns 400 validation: reconnect it to enable comments.
  */
 export type CommentAutomationCreateRequest = {
     /**
-     * Connected Instagram account id. Immutable after creation.
+     * Connected Instagram account, Facebook Page or TikTok business account id. Immutable after creation.
      */
     accountId: string;
     /**
@@ -112,13 +159,16 @@ export type CommentAutomationCreateRequest = {
      * Trimmed name.
      */
     name: string;
+    /**
+     * story_reply is Instagram only; on a Facebook Page or TikTok it returns 400 unsupported.
+     */
     trigger?: 'comment' | 'story_reply';
     /**
-     * Instagram media or story id. Mutually exclusive with postId; omit both for account-wide matching.
+     * Instagram media or story id, or Facebook post id (`{pageId}_{postId}`; the bare post id matches too). Mutually exclusive with postId; omit both for account-wide matching.
      */
     platformPostId?: string;
     /**
-     * Owned PostZen post with an Instagram target on this account. Resolves providerPostId at match time, including posts not yet published. Mutually exclusive with platformPostId.
+     * Owned PostZen post with a target on this account's platform. Resolves providerPostId at match time, including posts not yet published. Mutually exclusive with platformPostId.
      */
     postId?: string;
     postTitle?: string;
@@ -136,51 +186,65 @@ export type CommentAutomationCreateRequest = {
      */
     typoTolerance?: boolean;
     /**
-     * Required unless template is set. Plain text: at most 1000 UTF-8 bytes. With buttons: at most 640 characters. Ignored when a template is sent.
+     * Instagram and Facebook: required unless template is set. Plain text: at most 1000 UTF-8 bytes. With buttons: at most 640 characters. Ignored when a template is sent. Not supported on TikTok (400 unsupported).
      */
     dmMessage?: string;
     /**
-     * Same limits as dmMessage. Uniform random choice from the base message and variations.
+     * Same limits as dmMessage. Uniform random choice from the base message and variations. Not supported on TikTok (400 unsupported).
      */
     dmMessageVariations?: Array<string>;
     /**
-     * Mutually exclusive with template.
+     * Mutually exclusive with template. Not supported on TikTok (400 unsupported).
      */
     buttons?: Array<CommentAutomationButton>;
+    /**
+     * Not supported on TikTok (400 unsupported).
+     */
     template?: CommentAutomationTemplate;
     /**
-     * Optional public reply, sent only after successful comment DM. Ignored for story_reply.
+     * Public reply under the comment. Supports {{first_name}}, {{name}} and {{username}}; an unknown value is left out. Instagram and Facebook: optional, sent only after a successful comment DM, ignored for story_reply. TikTok: required (cannot be cleared), and it is the only thing the automation sends.
      */
     commentReply?: string;
     /**
-     * Uniform random choice independent of the DM.
+     * Uniform random choice independent of the DM. Placeholders work as in commentReply.
      */
     commentReplyVariations?: Array<string>;
+    /**
+     * Not supported on TikTok (400 unsupported).
+     */
     dmDelaySeconds?: number;
     /**
-     * Effective delay is max(dmDelaySeconds, commentReplyDelaySeconds).
+     * Effective delay is max(dmDelaySeconds, commentReplyDelaySeconds). On TikTok the reply waits this long plus a few seconds of jitter.
      */
     commentReplyDelaySeconds?: number;
     isActive?: boolean;
     linkTracking?: false;
+    /**
+     * Instagram only: a Facebook automation returns 400 unsupported. Not supported on TikTok (400 unsupported).
+     */
     audience?: CommentAutomationAudience;
     /**
-     * Send an object (even `{}` for the defaults) to turn the Opening DM on. Omit to leave it off, unless `audience` filters by followers.
+     * Send an object (even `{}` for the defaults) to turn the Opening DM on. Omit to leave it off, unless `audience` filters by followers. Not supported on TikTok (400 unsupported).
      */
     openingDm?: CommentAutomationOpeningDm;
+    /**
+     * Instagram only: a Facebook automation returns 400 unsupported. Not supported on TikTok (400 unsupported).
+     */
     followGate?: CommentAutomationFollowGate;
     /**
-     * Send an object (even `{}` for the defaults) to ask for the person's email before the link. Omit to leave it off. Turns the Opening DM on for comments when it is absent. Requires the `automation-email-follow-up` feature on your account; otherwise `400 unsupported`.
+     * Send an object (even `{}` for the defaults) to ask for the person's email before the link. Omit to leave it off. Turns the Opening DM on for comments when it is absent. Instagram only: a Facebook automation returns 400 unsupported. Not supported on TikTok (400 unsupported).
      */
     emailCapture?: CommentAutomationEmailCapture;
     /**
-     * Send an object (even `{}` for the defaults) to send a follow-up DM to people who have not replied after the link. Omit to leave it off. Turns the Opening DM on for comments when it is absent. Requires the `automation-email-follow-up` feature on your account; otherwise `400 unsupported`.
+     * Send an object (even `{}` for the defaults) to send a follow-up DM to people who have not replied after the link. Omit to leave it off. Turns the Opening DM on for comments when it is absent. Instagram only: a Facebook automation returns 400 unsupported. Not supported on TikTok (400 unsupported).
      */
     followUp?: CommentAutomationFollowUp;
+    actions?: CommentAutomationActions;
+    repeatPolicy?: CommentAutomationRepeatPolicy;
 };
 
 /**
- * Partial update. accountId is immutable. Enabling checks capabilities and duplicate per-post limits. Unsupported fields are rejected as on create.
+ * Partial update. accountId is immutable. Enabling checks capabilities and duplicate per-post limits. Unsupported fields are rejected as on create. TikTok business accounts (connected through the TikTok Business app with comment access): the automation only posts a PUBLIC reply under the matching comment, because TikTok has no private reply to a comment. On TikTok, commentReply is required; trigger must be comment; dmMessage, dmMessageVariations, buttons, template, audience, followGate, openingDm, emailCapture, followUp and dmDelaySeconds return 400 unsupported (on PATCH, null or an empty array is accepted as a no-op). Replies are capped at 100 per account per hour; over the cap a reply waits and is skipped as reply_rate_limited after 6 hours. A TikTok account connected without comment access returns 400 validation: reconnect it to enable comments.
  */
 export type CommentAutomationUpdateRequest = {
     /**
@@ -191,13 +255,16 @@ export type CommentAutomationUpdateRequest = {
      * Trimmed name.
      */
     name?: string;
+    /**
+     * story_reply is Instagram only; on a Facebook Page or TikTok it returns 400 unsupported.
+     */
     trigger?: 'comment' | 'story_reply';
     /**
-     * Instagram media or story id. Mutually exclusive with postId; omit both for account-wide matching.
+     * Instagram media or story id, or Facebook post id (`{pageId}_{postId}`; the bare post id matches too). Mutually exclusive with postId; omit both for account-wide matching.
      */
     platformPostId?: string;
     /**
-     * Owned PostZen post with an Instagram target on this account. Resolves providerPostId at match time, including posts not yet published. Mutually exclusive with platformPostId.
+     * Owned PostZen post with a target on this account's platform. Resolves providerPostId at match time, including posts not yet published. Mutually exclusive with platformPostId.
      */
     postId?: string;
     postTitle?: string;
@@ -215,60 +282,83 @@ export type CommentAutomationUpdateRequest = {
      */
     typoTolerance?: boolean;
     /**
-     * Plain text: at most 1000 UTF-8 bytes. With buttons: at most 640 characters.
+     * Plain text: at most 1000 UTF-8 bytes. With buttons: at most 640 characters. Not supported on TikTok (400 unsupported).
      */
     dmMessage?: string;
     /**
-     * Same limits as dmMessage. Uniform random choice from the base message and variations.
+     * Same limits as dmMessage. Uniform random choice from the base message and variations. Not supported on TikTok (400 unsupported).
      */
     dmMessageVariations?: Array<string>;
     /**
-     * Mutually exclusive with template. Pass [] to clear.
+     * Mutually exclusive with template. Pass [] to clear. Not supported on TikTok (400 unsupported).
      */
     buttons?: Array<CommentAutomationButton>;
     /**
-     * Send null to remove the card and go back to dmMessage.
+     * Send null to remove the card and go back to dmMessage. Not supported on TikTok (400 unsupported).
      */
     template?: CommentAutomationTemplate | null;
     /**
-     * Optional public reply, sent only after successful comment DM. Ignored for story_reply.
+     * Public reply under the comment. Supports {{first_name}}, {{name}} and {{username}}; an unknown value is left out. Instagram and Facebook: optional, sent only after a successful comment DM, ignored for story_reply. TikTok: required (cannot be cleared), and it is the only thing the automation sends.
      */
     commentReply?: string;
     /**
-     * Uniform random choice independent of the DM.
+     * Uniform random choice independent of the DM. Placeholders work as in commentReply.
      */
     commentReplyVariations?: Array<string>;
+    /**
+     * Not supported on TikTok (400 unsupported).
+     */
     dmDelaySeconds?: number;
     /**
-     * Effective delay is max(dmDelaySeconds, commentReplyDelaySeconds).
+     * Effective delay is max(dmDelaySeconds, commentReplyDelaySeconds). On TikTok the reply waits this long plus a few seconds of jitter.
      */
     commentReplyDelaySeconds?: number;
     isActive?: boolean;
     linkTracking?: false;
+    /**
+     * Instagram only: a Facebook automation returns 400 unsupported. On PATCH, null clears it. Not supported on TikTok (400 unsupported).
+     */
     audience?: CommentAutomationAudience;
     /**
-     * Send null to turn the Opening DM off. A follower-based `audience` still sends the defaults.
+     * Send null to turn the Opening DM off. A follower-based `audience` still sends the defaults. Not supported on TikTok (400 unsupported).
      */
     openingDm?: CommentAutomationOpeningDm;
+    /**
+     * Instagram only: a Facebook automation returns 400 unsupported. On PATCH, null clears it. Not supported on TikTok (400 unsupported).
+     */
     followGate?: CommentAutomationFollowGate;
     /**
-     * Send an object (even `{}` for the defaults) to turn email capture on, or null to turn it off. Requires the `automation-email-follow-up` feature on your account; otherwise `400 unsupported`.
+     * Send an object (even `{}` for the defaults) to turn email capture on, or null to turn it off. Instagram only: a Facebook automation returns 400 unsupported. Not supported on TikTok (400 unsupported).
      */
     emailCapture?: CommentAutomationEmailCapture;
     /**
-     * Send an object (even `{}` for the defaults) to turn the follow-up DM on, or null to turn it off. Requires the `automation-email-follow-up` feature on your account; otherwise `400 unsupported`.
+     * Send an object (even `{}` for the defaults) to turn the follow-up DM on, or null to turn it off. Instagram only: a Facebook automation returns 400 unsupported. Not supported on TikTok (400 unsupported).
      */
     followUp?: CommentAutomationFollowUp;
+    /**
+     * Replaces the stored actions. Send null to turn both off.
+     */
+    actions?: CommentAutomationActions;
+    /**
+     * On PATCH, null resets it to once.
+     */
+    repeatPolicy?: CommentAutomationRepeatPolicy;
 };
 
 export type CommentAutomationLog = {
     id: string;
     commentId: string;
+    /**
+     * Instagram media or story id, or Facebook post id, the comment was on.
+     */
     platformPostId?: string;
     commenterId: string;
     commenterName?: string;
     commentText?: string;
-    skipReason?: 'already_sent_to_contact' | 'automation_inactive' | 'not_follower' | 'is_follower' | 'below_min_followers' | 'follow_status_unknown' | 'contact_blocked' | 'contact_unsubscribed' | 'plan_limit';
+    /**
+     * repeat_cooldown: the person triggered this automation inside repeatPolicy.cooldownHours. reply_rate_limited (TikTok): the account stayed over 100 replies per hour for 6 hours. account_unavailable (TikTok): the account was disconnected or needs reconnecting when the reply was due.
+     */
+    skipReason?: 'already_sent_to_contact' | 'automation_inactive' | 'not_follower' | 'is_follower' | 'below_min_followers' | 'follow_status_unknown' | 'contact_blocked' | 'contact_unsubscribed' | 'plan_limit' | 'repeat_cooldown' | 'reply_rate_limited' | 'account_unavailable';
     error?: string;
     sentMessageId?: string;
     commentReplyError?: string;
@@ -287,6 +377,9 @@ export type CommentAutomationLog = {
      */
     gateStage?: 'opening' | 'follow' | 'email';
     gateMessageId?: string;
+    /**
+     * Messaging id of the commenter: the Instagram-scoped id on Instagram, the Page-scoped id (PSID) on Facebook.
+     */
     commenterIgsid?: string;
     /**
      * Unix timestamp in milliseconds.
@@ -327,10 +420,41 @@ export type CommentAutomationLog = {
      * Why the follow-up was not sent: `replied` (they replied after the link), `window_closed` (Instagram's 24-hour window closed), `automation_inactive` (the automation was paused or deleted) or `follow_up_removed` (the follow-up was turned off).
      */
     followUpSkipReason?: 'replied' | 'window_closed' | 'automation_inactive' | 'follow_up_removed';
+    /**
+     * Outcome of actions.likeComment. Absent when the action is off.
+     */
+    likeStatus?: 'done' | 'failed' | 'skipped';
+    /**
+     * Why liking the comment failed.
+     */
+    likeError?: string;
+    /**
+     * Outcome of actions.hideComment. Absent when the action is off.
+     */
+    hideStatus?: 'done' | 'failed' | 'skipped';
+    /**
+     * Why hiding the comment failed.
+     */
+    hideError?: string;
+    commenterUsername?: string;
+    /**
+     * The public reply as posted, after variations and placeholders.
+     */
+    commentReplyText?: string;
+    /**
+     * The id of the posted public reply.
+     */
+    commentReplyCommentId?: string;
 };
 
 export type CommentAutomationListResponse = {
     automations: Array<CommentAutomation>;
+    pagination: {
+        total: number;
+        limit: number;
+        skip: number;
+        hasMore: boolean;
+    };
 };
 
 export type CommentAutomationResponse = {
@@ -477,6 +601,18 @@ export type AnalyticsMetrics = AnalyticsMetricTotals & {
      * Instagram Reels only. Total time spent playing the Reel across all plays, including replays, in milliseconds. Omitted and carried over under the same conditions as `skipRate`.
      */
     totalWatchTimeMs?: number;
+    /**
+     * Share of views that watched the video to the end, from 0 to 100. Reported for TikTok accounts on a TikTok for Business connection; absent otherwise.
+     */
+    completionRate?: number;
+    /**
+     * Followers gained from this post. Reported for TikTok accounts on a TikTok for Business connection; absent otherwise.
+     */
+    newFollowers?: number;
+    /**
+     * Traffic sources, retention curve, and viewer gender and country for one TikTok post. Returned only when a single post is requested with `postId`, and only for a TikTok for Business connection.
+     */
+    insights?: VideoInsights;
     lastUpdated: string | null;
 };
 
@@ -667,7 +803,7 @@ export type PaymentRequiredError = {
      */
     error: string;
     code: 'paymentRequired';
-    reason: 'freeTierExceeded' | 'xRequiresPaymentMethod' | 'accountPaused' | 'freePostLimitExceeded';
+    reason: 'freeTierExceeded' | 'xRequiresPaymentMethod' | 'accountPaused' | 'freePostLimitExceeded' | 'freeInboxSendLimitExceeded';
     documentationUrl: string;
     dashboardUrl: string;
     /**
@@ -787,6 +923,10 @@ export type Account = {
      * Default Pinterest board name. Present when Pinterest returned a name for the selected default board.
      */
     defaultBoardName?: string;
+    /**
+     * TikTok only. `business` when the account is connected through PostZen's TikTok for Business app, which every new TikTok connection uses. Absent for a TikTok account connected earlier and for every other platform. The lane decides video privacy, comments, and insights; see the TikTok platform guide.
+     */
+    connectionLane?: 'business';
 };
 
 export type Pagination = {
@@ -901,11 +1041,11 @@ export type RateLimitError = {
 };
 
 /**
- * A comment or reply normalized to one shape across Instagram, Facebook, and Threads. A field the platform does not report is absent rather than zero.
+ * A comment or reply normalized to one shape across Instagram, Facebook, Threads, and TikTok. A field the platform does not report is absent rather than zero.
  */
 export type InboxComment = {
     /**
-     * Platform comment id. Pass it as `commentId` to the reply, delete, and hide endpoints.
+     * Platform comment id. Pass it as `commentId` to the reply, delete, hide, like, and private-reply endpoints.
      */
     id: string;
     /**
@@ -940,13 +1080,13 @@ export type InboxComment = {
     /**
      * Platform the comment lives on.
      */
-    platform: 'instagram' | 'facebook' | 'threads';
+    platform: 'instagram' | 'facebook' | 'threads' | 'tiktok';
     /**
      * Permalink to the comment, when the platform returns one.
      */
     url?: string;
     /**
-     * First page of nested replies, when the listing returned them cheaply. Instagram threads are two levels deep, so a reply's own `replies` is always empty.
+     * First page of nested replies, when the listing returned them cheaply. Instagram and TikTok threads are two levels deep, so a reply's own `replies` is always empty. TikTok comments arrive without inline replies; list them with `commentId`.
      */
     replies: Array<InboxComment>;
     /**
@@ -958,21 +1098,48 @@ export type InboxComment = {
      */
     canReply: boolean;
     /**
-     * True when this comment can be deleted. Facebook reports it per comment; Threads reports it only for replies the connected account wrote.
+     * True when this comment can be deleted. Facebook reports it per comment; Threads reports it only for replies the connected account wrote; TikTok only for the connected account's own comments.
      */
     canDelete: boolean;
     /**
-     * True when this comment can be hidden. Facebook reports it per comment; on Threads only top-level replies on the account's own posts qualify.
+     * True when this comment can be hidden. Facebook reports it per comment; on Threads only top-level replies on the account's own posts qualify; on TikTok only other people's comments.
      */
     canHide: boolean;
     /**
-     * True when the comment is currently hidden. Threads' `HIDDEN` and `COVERED` states both map to true.
+     * True when the comment is currently hidden. Threads' `HIDDEN` and `COVERED` states both map to true, and TikTok's `HIDDEN` includes comments TikTok hid for moderation or privacy.
      */
     isHidden: boolean;
+    /**
+     * True when the connected account can like this comment. Only Facebook Pages and TikTok accounts can, so it is always false on Instagram and Threads.
+     */
+    canLike: boolean;
+    /**
+     * Facebook and TikTok only: true when the connected Page or TikTok account itself likes the comment. Absent when the platform did not say.
+     */
+    isLiked?: boolean;
+    /**
+     * Present when the comment carries media or a shared link.
+     */
+    attachment?: InboxCommentAttachment;
     /**
      * Comment this one replies to, or `null` when it is a top-level comment on the post.
      */
     parentId: string | null;
+};
+
+/**
+ * Media attached to a comment. The URLs are expiring platform CDN links (TikTok reports images only); read the comment again for a fresh one.
+ */
+export type InboxCommentAttachment = {
+    type: 'image' | 'video' | 'sticker' | 'gif' | 'share' | 'file';
+    /**
+     * Image, or a video's preview image, when the platform returned one.
+     */
+    imageUrl?: string;
+    /**
+     * The attachment itself or the shared link, when the platform returned one.
+     */
+    url?: string;
 };
 
 export type InboxCommentsResponse = {
@@ -992,7 +1159,7 @@ export type InboxCommentsResponse = {
         /**
          * Platform the comment lives on.
          */
-        platform: 'instagram' | 'facebook' | 'threads';
+        platform: 'instagram' | 'facebook' | 'threads' | 'tiktok';
         /**
          * Platform post id the comments were read from. When a PostZen post id was supplied it is the resolved platform id, not the id you sent.
          */
@@ -1010,7 +1177,7 @@ export type InboxCommentsResponse = {
 
 export type InboxReplyRequest = {
     /**
-     * PostZen account id of the connected Instagram, Facebook, or Threads account that owns the post.
+     * PostZen account id of the connected Instagram, Facebook, Threads, or TikTok account that owns the post.
      */
     accountId: string;
     /**
@@ -1018,7 +1185,7 @@ export type InboxReplyRequest = {
      */
     message: string;
     /**
-     * Reply to this comment instead of commenting on the post. On Instagram a reply to a reply is redirected to its top-level parent.
+     * Reply to this comment instead of commenting on the post. On Instagram and TikTok a reply to a reply is redirected to its top-level parent.
      */
     commentId?: string;
     /**
@@ -1043,7 +1210,7 @@ export type InboxReplyResponse = {
 
 export type InboxHideRequest = {
     /**
-     * PostZen account id of the connected Instagram, Facebook, or Threads account that owns the post.
+     * PostZen account id of the connected Instagram, Facebook, Threads, or TikTok account that owns the post.
      */
     accountId: string;
 };
@@ -1061,7 +1228,23 @@ export type InboxHideResponse = {
     /**
      * Platform the comment lives on.
      */
-    platform: 'instagram' | 'facebook' | 'threads';
+    platform: 'instagram' | 'facebook' | 'threads' | 'tiktok';
+};
+
+export type InboxLikeResponse = {
+    status: 'success';
+    /**
+     * Platform id of the comment.
+     */
+    commentId: string;
+    /**
+     * Whether the connected Page or TikTok account likes the comment after the call.
+     */
+    liked: boolean;
+    /**
+     * Platform the comment lives on.
+     */
+    platform: 'facebook' | 'tiktok';
 };
 
 /**
@@ -1074,7 +1257,7 @@ export type InboxActionResponse = {
 
 export type InboxErrorResponse = ErrorResponse & {
     /**
-     * Machine-readable failure reason. PostZen's own reasons are `accountNotFound`, `forbidden`, `platformUnsupported`, `platformCapabilityMissing`, `connectionDead`, `postNotFound`, `postNotPublished`, `attachmentUnsupported`, and `publishPending` (Threads accepted the reply container but had not published it yet — the reply may still appear, so check the thread before retrying). Failures raised by the platform carry the platform's own error code instead, which for Meta is a numeric string such as `100` or `190`. Absent on plain parameter-validation errors and on PostZen's own rate-limit response.
+     * Machine-readable failure reason. PostZen's own reasons are `accountNotFound`, `forbidden`, `platformUnsupported`, `platformCapabilityMissing`, `connectionDead`, `postNotFound`, `postNotPublished`, `attachmentUnsupported`, `unsupported` (the platform has no API for this action, such as liking an Instagram comment, or does not allow it on this comment, such as deleting someone else's TikTok comment), and `publishPending` (Threads accepted the reply container but had not published it yet — the reply may still appear, so check the thread before retrying). Failures raised by the platform carry the platform's own error code instead, which for Meta is a numeric string such as `100` or `190`. Absent on plain parameter-validation errors and on PostZen's own rate-limit response.
      */
     code?: string;
     /**
@@ -1087,6 +1270,90 @@ export type InboxErrorResponse = ErrorResponse & {
     platformError?: string;
 };
 
+export type InboxCommentedPost = {
+    /**
+     * The platform's post id. Use it as `{postId}` on `GET /v1/inbox/comments/{postId}` with this `accountId`.
+     */
+    id: string;
+    platform: 'instagram' | 'facebook' | 'threads' | 'tiktok';
+    accountId: string;
+    accountUsername: string;
+    /**
+     * Caption or text. Absent when the platform reports none.
+     */
+    content?: string;
+    /**
+     * Thumbnail URL when known. Platform CDN links can expire. Absent in the summary view.
+     */
+    picture?: string;
+    /**
+     * Present, and true, only when the summary view cut `content`.
+     */
+    contentTruncated?: true;
+    permalink?: string;
+    createdTime: string;
+    /**
+     * Comment count the platform reported at the last refresh. Absent when the platform reports none (Threads).
+     */
+    commentCount?: number;
+    /**
+     * Likes on the post as the platform reported them at the last refresh: Instagram `like_count`, the Facebook post's `likes` summary total (Like reactions only, not other reactions), and the TikTok video's `likes`. Omitted for Threads, and for Instagram posts whose owner hid like counts. Never 0 for unknown.
+     */
+    likeCount?: number;
+};
+
+export type InboxCommentedPostsPagination = {
+    hasMore: boolean;
+    /**
+     * Present when `hasMore` is true.
+     */
+    nextCursor?: string;
+};
+
+export type InboxCommentedPostsFailedAccount = {
+    accountId: string;
+    accountUsername: string;
+    platform: 'instagram' | 'facebook' | 'threads' | 'tiktok';
+    /**
+     * Why the refresh failed, in PostZen or the platform’s own words.
+     */
+    error: string;
+    /**
+     * `connection_dead` (reauthorize the account), `refresh_failed` (unexpected failure), another PostZen context code, or the platform's own error code.
+     */
+    code: string;
+    /**
+     * Seconds to wait before the account can be refreshed, when throttled.
+     */
+    retryAfter?: number;
+};
+
+/**
+ * How the read-through refresh went. A failed account's stored posts are still returned.
+ */
+export type InboxCommentedPostsMeta = {
+    /**
+     * Accounts whose stored posts this page read.
+     */
+    accountsQueried: number;
+    accountsFailed: number;
+    failedAccounts: Array<InboxCommentedPostsFailedAccount>;
+    lastUpdated: string;
+    /**
+     * TikTok accounts not connected through the TikTok for Business app. Never queried; reconnecting moves them to the Business app.
+     */
+    accountsSkipped: Array<{
+        accountId: string;
+        platform: 'tiktok';
+    }>;
+};
+
+export type InboxCommentedPostsResponse = {
+    data: Array<InboxCommentedPost>;
+    pagination: InboxCommentedPostsPagination;
+    meta: InboxCommentedPostsMeta;
+};
+
 export type InboxConversation = {
     /**
      * The platform's own conversation (thread) id. This is the `conversationId` every other conversation endpoint takes, not a PostZen document id.
@@ -1095,7 +1362,7 @@ export type InboxConversation = {
     /**
      * Platform the thread lives on.
      */
-    platform: 'instagram';
+    platform: 'instagram' | 'facebook';
     /**
      * PostZen account id the thread belongs to.
      */
@@ -1105,7 +1372,7 @@ export type InboxConversation = {
      */
     accountUsername: string;
     /**
-     * The other party's platform id (the IGSID on Instagram). Absent when the platform did not name the participant.
+     * The other party's platform id: the IGSID on Instagram, the Page-scoped id (PSID) on Facebook. Absent when the platform did not name the participant.
      */
     participantId?: string;
     participantName?: string;
@@ -1125,6 +1392,14 @@ export type InboxConversation = {
     lastMessage?: string;
     lastMessageAt?: string;
     /**
+     * When the other participant last sent a message that PostZen has synced, or null when none is known; it reflects synced messages, so it can lag Meta by a sync interval.
+     */
+    lastInboundAt: string | null;
+    /**
+     * `lastInboundAt` plus 24 hours, the end of Meta's reply window, or null when `lastInboundAt` is null; it reflects synced messages and can lag by a sync interval, and Meta makes the final decision on every send.
+     */
+    replyWindowClosesAt: string | null;
+    /**
      * The platform's own last-activity time for the thread. This is the list sort key.
      */
     updatedTime: string;
@@ -1137,7 +1412,7 @@ export type InboxConversation = {
      */
     unreadCount: number;
     /**
-     * Deep link into the platform's own inbox, when the platform reports one. Instagram has no equivalent, so it is currently always absent.
+     * Deep link into the platform's own inbox, when the platform reports one. Messenger threads carry one when Meta returns it; Instagram has no equivalent, so it is always absent there.
      */
     url?: string;
 };
@@ -1153,7 +1428,7 @@ export type InboxDmPagination = {
 export type InboxDmFailedAccount = {
     accountId: string;
     accountUsername: string;
-    platform: 'instagram';
+    platform: 'instagram' | 'facebook';
     /**
      * Why the refresh failed, in PostZen or the platform’s own words.
      */
@@ -1198,7 +1473,7 @@ export type InboxConversationSearchMatch = {
 export type InboxConversationSearchHit = {
     conversation: {
         id: string;
-        platform: 'instagram';
+        platform: 'instagram' | 'facebook';
         accountId: string;
         participantName?: string;
         participantUsername?: string;
@@ -1206,6 +1481,14 @@ export type InboxConversationSearchHit = {
         status: 'active' | 'archived';
         lastMessage?: string;
         lastMessageAt?: string;
+        /**
+         * When the other participant last sent a message that PostZen has synced, or null when none is known; it reflects synced messages, so it can lag Meta by a sync interval.
+         */
+        lastInboundAt: string | null;
+        /**
+         * `lastInboundAt` plus 24 hours, the end of Meta's reply window, or null when `lastInboundAt` is null; it reflects synced messages and can lag by a sync interval, and Meta makes the final decision on every send.
+         */
+        replyWindowClosesAt: string | null;
     };
     /**
      * Matching messages in the thread. `matches` carries at most the first five of them; a thread matched only on the participant’s name reports 0.
@@ -1234,7 +1517,7 @@ export type InboxConversationUpdateResponse = {
         id: string;
         accountId: string;
         status: 'active' | 'archived';
-        platform: 'instagram';
+        platform: 'instagram' | 'facebook';
         updatedAt: string;
     };
 };
@@ -1254,6 +1537,13 @@ export type InboxConversationReadResponse = {
     markedCount: number;
 };
 
+export type InboxTypingResponse = {
+    /**
+     * True when Meta accepted the indicator. False when it declined or PostZen could not resolve the recipient; there is nothing to retry.
+     */
+    success: boolean;
+};
+
 export type InboxMessageAttachment = {
     id?: string;
     type: 'image' | 'video' | 'audio' | 'file';
@@ -1266,9 +1556,9 @@ export type InboxMessageAttachment = {
 
 export type InboxMessageTemplateButton = {
     /**
-     * `url` opens `url` in a browser. `postback` is a reply button handled inside Instagram; its payload is never exposed.
+     * `url` opens `url` in a browser. `postback` is a reply button; its payload is not exposed here, and a tap arrives as an incoming message carrying `postbackPayload`. `phone` (Facebook only) starts a call; the number is not exposed.
      */
-    type: 'url' | 'postback';
+    type: 'url' | 'postback' | 'phone';
     title: string;
     /**
      * Present on `url` buttons only.
@@ -1300,9 +1590,9 @@ export type InboxMessage = {
     id: string;
     conversationId: string;
     accountId: string;
-    platform: 'instagram';
+    platform: 'instagram' | 'facebook';
     /**
-     * Message text. Absent on an attachment-only message, and on older Instagram messages the platform no longer returns text for.
+     * Message text. Absent on an attachment-only message, and on older messages the platform no longer returns text for.
      */
     message?: string;
     senderId?: string;
@@ -1325,6 +1615,25 @@ export type InboxMessage = {
      * Instagram only, and present only when the platform said so.
      */
     isStoryMention?: boolean;
+    /**
+     * Reactions on a Facebook Messenger message. Meta reports them through notifications only, so they are present on messages that were reacted to while the Page was connected with Messenger access. `fromMe` is true for the connected Page's own reaction.
+     */
+    reactions?: Array<{
+        emoji: string;
+        fromMe: boolean;
+    }>;
+    /**
+     * Payload of the `postback` button the person tapped, when this message is that tap. Payloads PostZen uses for its own comment automations are never exposed.
+     */
+    postbackPayload?: string;
+    /**
+     * Payload of the quick reply the person tapped, when this message is that tap.
+     */
+    quickReplyPayload?: string;
+    /**
+     * When the sender last edited the message. Present only when the platform reported an edit.
+     */
+    editedAt?: string;
 };
 
 export type InboxMessagesResponse = {
@@ -1335,8 +1644,80 @@ export type InboxMessagesResponse = {
     lastUpdated: string;
 };
 
+export type InboxMessageQuickReply = {
+    /**
+     * Chip label. Trimmed.
+     */
+    title: string;
+    /**
+     * Sent back verbatim as `quickReplyPayload` on the person's next message when they tap the chip. Must not start with `pz:`, which is reserved.
+     */
+    payload: string;
+    /**
+     * Public HTTPS icon shown on the chip. Facebook only: Instagram quick replies are text only, and an `imageUrl` there answers `400 unsupported`.
+     */
+    imageUrl?: string;
+};
+
 /**
- * Exactly one of `message` or `attachmentUrl` is required. Meta’s Send API carries one payload per call, so the two cannot be combined — send two messages instead.
+ * A button under the message or a template card. `title` is 1 to 20 characters for every type.
+ */
+export type InboxMessageSendButton = {
+    type: 'url';
+    title: string;
+    /**
+     * Public HTTP(S) URL opened in a browser; private hosts and embedded credentials are rejected.
+     */
+    url: string;
+} | {
+    type: 'postback';
+    title: string;
+    /**
+     * Sent back verbatim as `postbackPayload` when the person taps the button. Must not start with `pz:`, which is reserved.
+     */
+    payload: string;
+} | {
+    type: 'phone';
+    title: string;
+    /**
+     * E.164 number to call, such as `+16505551234`. Facebook only: Instagram answers `400 unsupported`.
+     */
+    phone: string;
+};
+
+export type InboxMessageSendTemplateElement = {
+    /**
+     * Card title. Trimmed. A card needs at least one of `subtitle`, `imageUrl`, or a button besides its title.
+     */
+    title: string;
+    /**
+     * Optional line under the title.
+     */
+    subtitle?: string;
+    /**
+     * Public HTTPS image URL that Meta fetches.
+     */
+    imageUrl?: string;
+    /**
+     * Up to three buttons under the card.
+     */
+    buttons?: Array<InboxMessageSendButton>;
+};
+
+/**
+ * Meta generic template: one image card, or a swipeable carousel of up to ten. Sent on its own, without `message`, an attachment, `buttons` or `quickReplies`.
+ */
+export type InboxMessageSendTemplate = {
+    type: 'generic';
+    /**
+     * Facebook only: Instagram answers `400 unsupported`. Meta's default is `horizontal`.
+     */
+    imageAspectRatio?: 'horizontal' | 'square';
+    elements: Array<InboxMessageSendTemplateElement>;
+};
+
+/**
+ * Send exactly one body shape: `message` (optionally with `quickReplies` or `buttons`), `attachmentUrl` with `attachmentType`, or `template`. Meta's Send API carries one payload per call, so combining them is a 400 rather than a half-sent message.
  */
 export type InboxMessageSendRequest = {
     /**
@@ -1344,7 +1725,7 @@ export type InboxMessageSendRequest = {
      */
     accountId: string;
     /**
-     * Message text. Cannot be combined with `attachmentUrl`: Meta accepts one payload per call, so a request carrying both is rejected with a 400 rather than silently sending half of it.
+     * Message text. At most 1000 UTF-8 bytes on Instagram and 2000 characters on Facebook, or 640 characters when `buttons` are attached. Required with `quickReplies` or `buttons`; cannot be combined with `attachmentUrl` or `template`.
      */
     message?: string;
     /**
@@ -1355,6 +1736,26 @@ export type InboxMessageSendRequest = {
      * Required whenever `attachmentUrl` is set.
      */
     attachmentType?: 'image' | 'video' | 'audio' | 'file';
+    /**
+     * Tappable chips shown under `message`. Requires `message`; cannot be combined with `buttons` or `template`.
+     */
+    quickReplies?: Array<InboxMessageQuickReply>;
+    /**
+     * Buttons under `message`, sent as Meta's button template. Requires `message` (at most 640 characters); cannot be combined with `quickReplies` or `template`.
+     */
+    buttons?: Array<InboxMessageSendButton>;
+    /**
+     * Image card or carousel sent instead of text. Cannot be combined with `message`, `attachmentUrl`, `buttons` or `quickReplies`.
+     */
+    template?: InboxMessageSendTemplate;
+    /**
+     * Meta's `messaging_type`. Facebook sends `RESPONSE` when it is omitted; Instagram sends none unless you set it. `MESSAGE_TAG` requires `messageTag`.
+     */
+    messagingType?: 'RESPONSE' | 'UPDATE' | 'MESSAGE_TAG';
+    /**
+     * Requires `messagingType: MESSAGE_TAG`. `HUMAN_AGENT` lets a person on your team answer after the 24-hour window has closed, and works only when the Meta app has been approved for the Human Agent feature. Meta retired `CONFIRMED_EVENT_UPDATE`, `ACCOUNT_UPDATE` and `POST_PURCHASE_UPDATE` on 2026-04-27; sending one is a 400.
+     */
+    messageTag?: 'HUMAN_AGENT';
 };
 
 export type InboxMessageSendResponse = {
@@ -1367,11 +1768,71 @@ export type InboxMessageSendResponse = {
     };
 };
 
+export type InboxMessageReactionRequest = {
+    /**
+     * PostZen account id that owns the conversation.
+     */
+    accountId: string;
+    /**
+     * The reaction emoji. Up to 16 code points, so skin tones and joined emoji fit.
+     */
+    emoji: string;
+};
+
+export type InboxMessageReactionResponse = {
+    success: true;
+    /**
+     * `Reaction added.` or `Reaction removed.`
+     */
+    message: string;
+};
+
+/**
+ * `message` with optional `quickReplies` or `buttons`, not both. `attachmentUrl`, `attachmentType`, `template`, `messagingType` and `messageTag` are refused with a 400.
+ */
+export type InboxPrivateReplyRequest = {
+    /**
+     * PostZen account id of the connected Instagram account or Facebook Page that received the comment.
+     */
+    accountId: string;
+    /**
+     * Reply text. At most 1000 UTF-8 bytes on Instagram and 2000 characters on Facebook, or 640 characters when `buttons` are attached.
+     */
+    message: string;
+    /**
+     * Tappable chips shown under the reply. Cannot be combined with `buttons`.
+     */
+    quickReplies?: Array<InboxMessageQuickReply>;
+    /**
+     * Buttons under the reply. `phone` buttons are Facebook only. Cannot be combined with `quickReplies`.
+     */
+    buttons?: Array<InboxMessageSendButton>;
+};
+
+export type InboxPrivateReplyResponse = {
+    success: true;
+    data: {
+        /**
+         * Platform id of the sent message.
+         */
+        messageId: string;
+        /**
+         * The comment the reply answers.
+         */
+        commentId: string;
+        platform: 'instagram' | 'facebook';
+    };
+};
+
 export type InboxDmErrorResponse = ErrorResponse & {
     /**
-     * Machine-readable failure reason. PostZen's own reasons are `accountNotFound`, `conversationNotFound`, `forbidden`, `platformUnsupported`, `platformCapabilityMissing`, `connectionDead`, `idempotencyConflict`, and `idempotencyInFlight`. `PLATFORM_LIMITATION` means the platform refused a send it could accept at another time — the 24-hour window has closed, or the recipient is unavailable — rather than that the request was wrong. Other platform failures carry the platform's own error code, which for Meta is a numeric string such as `100` or `190`. Absent on plain parameter-validation errors and on PostZen's own rate-limit response.
+     * Machine-readable failure reason. PostZen's own reasons are `accountNotFound`, `conversationNotFound`, `messageNotFound`, `forbidden`, `platformUnsupported`, `platformCapabilityMissing`, `connectionDead`, `unsupported` (valid in general, but not on this account's platform), `idempotencyConflict`, `idempotencyInFlight`, `providerOutcomeUnknown`, and `privateReplyConsumed`. `PLATFORM_LIMITATION` means the platform refused a send it could accept at another time (the 24-hour window has closed, or the recipient is unavailable) rather than that the request was wrong. `notThreadOwner` means another app connected to the Facebook Page controls the Messenger conversation. Other platform failures carry the platform's own error code, which for Meta is a numeric string such as `100` or `190`. Absent on plain parameter-validation errors and on PostZen's own rate-limit response.
      */
     code?: string;
+    /**
+     * The request field that failed validation, down to the array index (`buttons[1].url`). Present when the message body failed validation.
+     */
+    param?: string;
     /**
      * Platform the failure relates to, when PostZen could determine one.
      */
@@ -1385,6 +1846,14 @@ export type InboxDmErrorResponse = ErrorResponse & {
         fbtraceId?: string;
         type?: string;
     };
+    /**
+     * Present only on a send refused for the 24-hour reply window: the conversation's stored `lastInboundAt` that the `error` text was written from.
+     */
+    lastInboundAt?: string | null;
+    /**
+     * Present alongside `lastInboundAt`: the stored end of the reply window, which can lag Meta by a sync interval.
+     */
+    replyWindowClosesAt?: string | null;
 };
 
 export type ConnectStartResponse = {
@@ -1985,7 +2454,7 @@ export type ApiKeyCreateResponse = {
 /**
  * Webhook event type. See the Webhook Events section for each event's trigger and payload. Receivers should tolerate additional event types in future API versions.
  */
-export type WebhookEvent = 'post.scheduled' | 'post.published' | 'post.partially_failed' | 'post.failed' | 'post.cancelled' | 'post.platform.published' | 'post.platform.failed' | 'post.external.created' | 'account.connected' | 'account.needs_reauth' | 'account.disconnected' | 'analytics.synced' | 'conversation.started' | 'message.received' | 'message.sent' | 'comment.received' | 'contact.tag_added' | 'contact.tag_removed' | 'contact.field_changed' | 'webhook.test';
+export type WebhookEvent = 'post.scheduled' | 'post.published' | 'post.partially_failed' | 'post.failed' | 'post.cancelled' | 'post.platform.published' | 'post.platform.failed' | 'post.external.created' | 'account.connected' | 'account.needs_reauth' | 'account.disconnected' | 'analytics.synced' | 'conversation.started' | 'message.received' | 'message.sent' | 'message.edited' | 'reaction.received' | 'comment.received' | 'contact.tag_added' | 'contact.tag_removed' | 'contact.field_changed' | 'webhook.test';
 
 /**
  * Platform of the account an event refers to. Webhook payloads use `x` for X (Twitter).
@@ -2265,7 +2734,7 @@ export type WebhookMessageEventMessage = {
     profileId: string;
     platform: WebhookPlatform;
     /**
-     * `incoming` for message.received, `outgoing` for message.sent.
+     * `incoming` for message.received and message.edited, `outgoing` for message.sent.
      */
     direction: 'incoming' | 'outgoing';
     /**
@@ -2289,6 +2758,10 @@ export type WebhookMessageEventMessage = {
      */
     createdAt: string;
     /**
+     * When the person edited the message. Present only on `message.edited`.
+     */
+    editedAt?: string;
+    /**
      * True when the message replies to a story.
      */
     storyReply?: boolean;
@@ -2296,6 +2769,14 @@ export type WebhookMessageEventMessage = {
      * True when the message is a story mention.
      */
     isStoryMention?: boolean;
+    /**
+     * Payload of the postback button the person tapped; `text` holds the button title. Present only on an incoming button tap.
+     */
+    postbackPayload?: string;
+    /**
+     * Payload of the quick reply the person tapped; `text` holds the quick reply title. Present only on an incoming quick reply tap.
+     */
+    quickReplyPayload?: string;
     /**
      * `sync` for messages received from the platform; `dashboard`, `api`, or `automation` for messages sent through PostZen.
      */
@@ -2312,6 +2793,46 @@ export type WebhookMessageEventMessage = {
 
 export type WebhookMessageEventData = {
     message: WebhookMessageEventMessage;
+};
+
+export type WebhookReactionEventReaction = {
+    /**
+     * `react` when the person added or changed their reaction, `unreact` when they removed it.
+     */
+    action: 'react' | 'unreact';
+    /**
+     * The reaction emoji. Present only when `action` is `react`.
+     */
+    emoji?: string;
+    /**
+     * Platform id of the message the reaction is on.
+     */
+    messageId: string;
+    /**
+     * Platform conversation id, the `conversationId` the inbox endpoints accept.
+     */
+    conversationId: string;
+    /**
+     * PostZen account id.
+     */
+    accountId: string;
+    /**
+     * The account's profile.
+     */
+    profileId: string;
+    platform: WebhookPlatform;
+    /**
+     * Platform id of the person who reacted.
+     */
+    senderId: string;
+    /**
+     * When the person reacted or removed their reaction.
+     */
+    createdAt: string;
+};
+
+export type WebhookReactionEventData = {
+    reaction: WebhookReactionEventReaction;
 };
 
 export type WebhookConversationEventConversation = {
@@ -2556,14 +3077,14 @@ export type WebhookConversationEvent = {
 };
 
 /**
- * Envelope for `message.received`, `message.sent`.
+ * Envelope for `message.received`, `message.sent`, `message.edited`.
  */
 export type WebhookMessageEvent = {
     /**
      * Event id (`evt_…`). Stable across automatic retries and manual redeliveries; deduplicate on it.
      */
     id: string;
-    type: 'message.received' | 'message.sent';
+    type: 'message.received' | 'message.sent' | 'message.edited';
     /**
      * Payload version.
      */
@@ -2573,6 +3094,26 @@ export type WebhookMessageEvent = {
      */
     createdAt: string;
     data: WebhookMessageEventData;
+};
+
+/**
+ * Envelope for `reaction.received`.
+ */
+export type WebhookReactionEvent = {
+    /**
+     * Event id (`evt_…`). Stable across automatic retries and manual redeliveries; deduplicate on it.
+     */
+    id: string;
+    type: 'reaction.received';
+    /**
+     * Payload version.
+     */
+    apiVersion: string;
+    /**
+     * When the event was created.
+     */
+    createdAt: string;
+    data: WebhookReactionEventData;
 };
 
 /**
@@ -3078,7 +3619,7 @@ export type CommentAutomationFollowGate = {
 };
 
 /**
- * Ask for the person's email before the link. The ask is a plain DM; the reply is read for an email address, which is saved on the contact, and the link DM follows. Up to two retries (`retryMessage`) when a reply carries no email; after that the link is sent anyway. Requires the Opening DM on comments (forced on when absent). An object, even `{}`, turns it on with the defaults; on PATCH, `null` turns it off.
+ * Ask for the person's email before the link. The ask is a plain DM; the reply is read for an email address, which is saved on the contact, and the link DM follows. Up to two retries (`retryMessage`) when a reply carries no email; after that the link is sent anyway. Requires the Opening DM on comments (forced on when absent). An object, even `{}`, turns it on with the defaults; on PATCH, `null` turns it off. Instagram only: a Facebook Page or TikTok automation returns `400 unsupported`.
  */
 export type CommentAutomationEmailCapture = {
     /**
@@ -3092,7 +3633,7 @@ export type CommentAutomationEmailCapture = {
 };
 
 /**
- * A second DM sent `delaySeconds` after the link DM to people who have not replied since. PostZen does not track link clicks, so a reply is the signal that they engaged. Sent as a normal message inside Instagram's 24-hour window, so it needs the Opening DM on comments (forced on when absent) and is skipped when the window has closed. An object, even `{}`, turns it on with the defaults; on PATCH, `null` turns it off.
+ * A second DM sent `delaySeconds` after the link DM to people who have not replied since. PostZen does not track link clicks, so a reply is the signal that they engaged. Sent as a normal message inside Instagram's 24-hour window, so it needs the Opening DM on comments (forced on when absent) and is skipped when the window has closed. An object, even `{}`, turns it on with the defaults; on PATCH, `null` turns it off. Instagram only: a Facebook Page or TikTok automation returns `400 unsupported`.
  */
 export type CommentAutomationFollowUp = {
     /**
@@ -3450,6 +3991,136 @@ export type ContactBulkCreateResponse = {
      * Number of submitted rows; equals created + skipped + errors.length.
      */
     total: number;
+};
+
+/**
+ * Per-video breakdowns for TikTok accounts connected through the TikTok Business app. Returned on single-post responses only. Percentages are 0 to 100; a list TikTok did not return is omitted.
+ */
+export type VideoInsights = {
+    /**
+     * Where views came from, as slugs such as for_you, follow, search or hashtag.
+     */
+    impressionSources?: Array<{
+        source: string;
+        percent: number;
+    }>;
+    /**
+     * Share of viewers still watching at each second, at most 60 points.
+     */
+    retention?: Array<{
+        second: number;
+        percent: number;
+    }>;
+    audienceGenders?: Array<{
+        gender: string;
+        percent: number;
+    }>;
+    /**
+     * Top 10 viewer countries, ISO 3166-1 alpha-2.
+     */
+    audienceCountries?: Array<{
+        country: string;
+        percent: number;
+    }>;
+    observedAt: string;
+};
+
+/**
+ * Daily profile activity, range totals, and the audience breakdown for a TikTok account on a TikTok for Business connection. A field TikTok did not report is omitted, never returned as 0; `availability` says why a section is empty.
+ */
+export type AccountInsightsResponse = {
+    accountId: string;
+    platform: 'tiktok';
+    connectionLane: 'business';
+    dateRange: {
+        from: string;
+        to: string;
+    };
+    followers: number | null;
+    /**
+     * One entry per UTC day with data. A metric TikTok did not report for a day is omitted, never 0.
+     */
+    daily: Array<{
+        date: string;
+        videoViews?: number;
+        profileViews?: number;
+        likes?: number;
+        comments?: number;
+        shares?: number;
+        uniqueVideoViews?: number;
+        newFollowers?: number;
+        lostFollowers?: number;
+        netFollowers?: number;
+        engagedAudience?: number;
+        bioLinkClicks?: number;
+        phoneNumberClicks?: number;
+        leadSubmissions?: number;
+        appDownloadClicks?: number;
+        emailClicks?: number;
+        addressClicks?: number;
+        /**
+         * 24 values, index = UTC hour.
+         */
+        activityByHour?: Array<number>;
+    }>;
+    /**
+     * Sum of each metric over the range; omitted when no day reported it.
+     */
+    totals: {
+        videoViews?: number;
+        profileViews?: number;
+        likes?: number;
+        comments?: number;
+        shares?: number;
+        uniqueVideoViews?: number;
+        newFollowers?: number;
+        lostFollowers?: number;
+        netFollowers?: number;
+        engagedAudience?: number;
+        bioLinkClicks?: number;
+        phoneNumberClicks?: number;
+        leadSubmissions?: number;
+        appDownloadClicks?: number;
+        emailClicks?: number;
+        addressClicks?: number;
+    };
+    /**
+     * Latest follower demographics. TikTok returns them from 100 followers.
+     */
+    audience: {
+        ages?: Array<{
+            age: string;
+            percent: number;
+        }>;
+        genders?: Array<{
+            gender: string;
+            percent: number;
+        }>;
+        countries?: Array<{
+            country: string;
+            percent: number;
+        }>;
+        cities?: Array<{
+            city: string;
+            percent: number;
+        }>;
+        observedAt?: string;
+    } | null;
+    availability: {
+        daily: 'available' | 'scope_missing';
+        audience: 'available' | 'insufficient_followers' | 'scope_missing';
+    };
+};
+
+/**
+ * How often one person can trigger this automation. once (default): each contact is answered at most once per automation and source; later comments are skipped as already_sent_to_contact. every_comment: every new matching comment is answered; with cooldownHours, a repeat from the same person inside that window is skipped as repeat_cooldown. On PATCH, null resets it to once.
+ */
+export type CommentAutomationRepeatPolicy = {
+    mode: 'once' | 'every_comment';
+    /**
+     * Only valid with mode every_comment. On PATCH, omit it from the object to clear it.
+     */
+    cooldownHours?: number;
 };
 
 export type ListProfilesData = {
@@ -4747,6 +5418,96 @@ export type ListPostReactionsResponses = {
 
 export type ListPostReactionsResponse = ListPostReactionsResponses[keyof ListPostReactionsResponses];
 
+export type ListInboxCommentsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Restrict the read to accounts on one profile.
+         */
+        profileId?: string;
+        /**
+         * Restrict the read to one platform.
+         */
+        platform?: 'instagram' | 'facebook' | 'threads' | 'tiktok';
+        /**
+         * Restrict the read to one connected account. An account on a platform the inbox does not cover returns `400 platformUnsupported`.
+         */
+        accountId?: string;
+        /**
+         * Only posts whose stored `commentCount` is at least this. Posts without a count never match.
+         */
+        minComments?: number;
+        /**
+         * Only posts created after this time. A bare date is midnight UTC.
+         */
+        since?: string;
+        /**
+         * Order by `createdTime` (`date`) or by stored `commentCount` (`comments`).
+         */
+        sortBy?: 'date' | 'comments';
+        /**
+         * Sort direction.
+         */
+        sortOrder?: 'desc' | 'asc';
+        /**
+         * Page size.
+         */
+        limit?: number;
+        /**
+         * Opaque pagination cursor. Pass `pagination.nextCursor` from the previous response with the same `sortBy` and `sortOrder`.
+         */
+        cursor?: string;
+        /**
+         * `summary` omits `picture` and cuts `content` to 280 characters, marking a cut caption with `contentTruncated: true`.
+         */
+        view?: 'full' | 'summary';
+    };
+    url: '/v1/inbox/comments';
+};
+
+export type ListInboxCommentsErrors = {
+    /**
+     * A parameter is malformed (bad enum, date, `limit`, or `minComments`) — a plain `{ error }` body — the cursor does not belong to this `sortBy`/`sortOrder` (`invalidCursor`), or `accountId` names an account on a platform the inbox does not cover (`platformUnsupported`).
+     */
+    400: InboxErrorResponse;
+    /**
+     * Missing or invalid API key.
+     */
+    401: ErrorResponse;
+    /**
+     * `profileId` or `accountId` is outside the API key's profile access (`profile_forbidden` or `forbidden`).
+     */
+    403: InboxErrorResponse;
+    /**
+     * `accountId` names no account the key's owner has (`accountNotFound`).
+     */
+    404: InboxErrorResponse;
+    /**
+     * `accountId` names a disconnected or disabled account (`connectionDead`).
+     */
+    424: InboxErrorResponse;
+    /**
+     * Rate limit exceeded. Retry after the interval indicated by the `Retry-After` header.
+     */
+    429: RateLimitError;
+    /**
+     * Unexpected server error.
+     */
+    500: ErrorResponse;
+};
+
+export type ListInboxCommentsError = ListInboxCommentsErrors[keyof ListInboxCommentsErrors];
+
+export type ListInboxCommentsResponses = {
+    /**
+     * Posts returned.
+     */
+    200: InboxCommentedPostsResponse;
+};
+
+export type ListInboxCommentsResponse = ListInboxCommentsResponses[keyof ListInboxCommentsResponses];
+
 export type DeleteInboxCommentData = {
     body?: never;
     path: {
@@ -4757,7 +5518,7 @@ export type DeleteInboxCommentData = {
     };
     query: {
         /**
-         * PostZen account id of the connected Instagram, Facebook, or Threads account that owns the post.
+         * PostZen account id of the connected Instagram, Facebook, Threads, or TikTok account that owns the post.
          */
         accountId: string;
         /**
@@ -4770,7 +5531,7 @@ export type DeleteInboxCommentData = {
 
 export type DeleteInboxCommentErrors = {
     /**
-     * A parameter is missing or malformed — a plain `{ error }` body — or the account is not on a platform the inbox supports (`platformUnsupported`). A platform-rejected identifier or parameter also lands here, with `platformError` carrying the platform's wording.
+     * A parameter is missing or malformed — a plain `{ error }` body — the account is not on a platform the inbox supports (`platformUnsupported`), or the comment is someone else's TikTok comment (`unsupported`). A platform-rejected identifier or parameter also lands here, with `platformError` carrying the platform's wording.
      */
     400: InboxErrorResponse;
     /**
@@ -4790,7 +5551,7 @@ export type DeleteInboxCommentErrors = {
      */
     424: InboxErrorResponse;
     /**
-     * The platform rate limited the upstream request; `platformError` carries its wording and `Retry-After` gives the wait in seconds. PostZen's own per-key and per-operation limiters also return `429`, with the plain body `{"error":"rate_limited","retryAfter":<seconds>}`.
+     * The platform rate limited the upstream request; `platformError` carries its wording and `Retry-After` gives the wait in seconds. TikTok throttling, including PostZen's per-account TikTok request budget, answers with the plain rate-limit body instead. PostZen's own per-key and per-operation limiters also return `429`, with the plain body `{"error":"rate_limited","retryAfter":<seconds>}`.
      */
     429: InboxErrorResponse;
     /**
@@ -4824,7 +5585,7 @@ export type ListInboxPostCommentsData = {
     };
     query: {
         /**
-         * PostZen account id of the connected Instagram, Facebook, or Threads account that owns the post.
+         * PostZen account id of the connected Instagram, Facebook, Threads, or TikTok account that owns the post.
          */
         accountId: string;
         /**
@@ -4865,7 +5626,7 @@ export type ListInboxPostCommentsErrors = {
      */
     424: InboxErrorResponse;
     /**
-     * The platform rate limited the upstream request; `platformError` carries its wording and `Retry-After` gives the wait in seconds. PostZen's own per-key and per-operation limiters also return `429`, with the plain body `{"error":"rate_limited","retryAfter":<seconds>}`.
+     * The platform rate limited the upstream request; `platformError` carries its wording and `Retry-After` gives the wait in seconds. TikTok throttling, including PostZen's per-account TikTok request budget, answers with the plain rate-limit body instead. PostZen's own per-key and per-operation limiters also return `429`, with the plain body `{"error":"rate_limited","retryAfter":<seconds>}`.
      */
     429: InboxErrorResponse;
     /**
@@ -4911,6 +5672,10 @@ export type ReplyToInboxPostErrors = {
      */
     401: ErrorResponse;
     /**
+     * The plan's monthly inbox send allowance is used up (`freeInboxSendLimitExceeded`). Nothing was posted.
+     */
+    402: PaymentRequiredError;
+    /**
      * The API key is read-only, the account is outside its profile access (`forbidden`), or the connection is missing the account's comment-management scope (`platformCapabilityMissing`) — nothing is sent to the platform in that case.
      */
     403: InboxErrorResponse;
@@ -4923,7 +5688,7 @@ export type ReplyToInboxPostErrors = {
      */
     424: InboxErrorResponse;
     /**
-     * The platform rate limited the upstream request; `platformError` carries its wording and `Retry-After` gives the wait in seconds. PostZen's own per-key and per-operation limiters also return `429`, with the plain body `{"error":"rate_limited","retryAfter":<seconds>}`.
+     * The platform rate limited the upstream request; `platformError` carries its wording and `Retry-After` gives the wait in seconds. TikTok throttling, including PostZen's per-account TikTok request budget, answers with the plain rate-limit body instead. PostZen's own per-key and per-operation limiters also return `429`, with the plain body `{"error":"rate_limited","retryAfter":<seconds>}`.
      */
     429: InboxErrorResponse;
     /**
@@ -4961,7 +5726,7 @@ export type UnhideInboxCommentData = {
     };
     query: {
         /**
-         * PostZen account id of the connected Instagram, Facebook, or Threads account that owns the post.
+         * PostZen account id of the connected Instagram, Facebook, Threads, or TikTok account that owns the post.
          */
         accountId: string;
     };
@@ -4990,7 +5755,7 @@ export type UnhideInboxCommentErrors = {
      */
     424: InboxErrorResponse;
     /**
-     * The platform rate limited the upstream request; `platformError` carries its wording and `Retry-After` gives the wait in seconds. PostZen's own per-key and per-operation limiters also return `429`, with the plain body `{"error":"rate_limited","retryAfter":<seconds>}`.
+     * The platform rate limited the upstream request; `platformError` carries its wording and `Retry-After` gives the wait in seconds. TikTok throttling, including PostZen's per-account TikTok request budget, answers with the plain rate-limit body instead. PostZen's own per-key and per-operation limiters also return `429`, with the plain body `{"error":"rate_limited","retryAfter":<seconds>}`.
      */
     429: InboxErrorResponse;
     /**
@@ -5032,7 +5797,7 @@ export type HideInboxCommentData = {
 
 export type HideInboxCommentErrors = {
     /**
-     * A parameter is missing or malformed — a plain `{ error }` body — or the account is not on a platform the inbox supports (`platformUnsupported`). A platform-rejected identifier or parameter also lands here, with `platformError` carrying the platform's wording.
+     * A parameter is missing or malformed — a plain `{ error }` body — the account is not on a platform the inbox supports (`platformUnsupported`), or the comment is the connected account's own TikTok comment (`unsupported`). A platform-rejected identifier or parameter also lands here, with `platformError` carrying the platform's wording.
      */
     400: InboxErrorResponse;
     /**
@@ -5052,7 +5817,7 @@ export type HideInboxCommentErrors = {
      */
     424: InboxErrorResponse;
     /**
-     * The platform rate limited the upstream request; `platformError` carries its wording and `Retry-After` gives the wait in seconds. PostZen's own per-key and per-operation limiters also return `429`, with the plain body `{"error":"rate_limited","retryAfter":<seconds>}`.
+     * The platform rate limited the upstream request; `platformError` carries its wording and `Retry-After` gives the wait in seconds. TikTok throttling, including PostZen's per-account TikTok request budget, answers with the plain rate-limit body instead. PostZen's own per-key and per-operation limiters also return `429`, with the plain body `{"error":"rate_limited","retryAfter":<seconds>}`.
      */
     429: InboxErrorResponse;
     /**
@@ -5076,12 +5841,221 @@ export type HideInboxCommentResponses = {
 
 export type HideInboxCommentResponse = HideInboxCommentResponses[keyof HideInboxCommentResponses];
 
+export type UnlikeInboxCommentData = {
+    body?: never;
+    path: {
+        /**
+         * Post the comments belong to. Accepts a PostZen post id — resolved to the id the post was published under for `accountId` — or the platform's own post/media id, which is the common case because the inbox covers every post the account has, not only the ones PostZen published. Instagram and Facebook also accept a comment id here.
+         */
+        postId: string;
+        /**
+         * Platform id of the comment to like or unlike.
+         */
+        commentId: string;
+    };
+    query: {
+        /**
+         * PostZen account id of the connected Facebook Page or TikTok account that owns the post.
+         */
+        accountId: string;
+    };
+    url: '/v1/inbox/comments/{postId}/{commentId}/like';
+};
+
+export type UnlikeInboxCommentErrors = {
+    /**
+     * A parameter is missing or malformed (a plain `{ error }` body), the account is an Instagram or Threads account, which have no comment-like API (`unsupported`), or the account is not on a platform the inbox supports (`platformUnsupported`). A platform-rejected identifier or parameter also lands here, with `platformError` carrying the platform's wording.
+     */
+    400: InboxErrorResponse;
+    /**
+     * Missing or invalid API key.
+     */
+    401: ErrorResponse;
+    /**
+     * The API key is read-only, the account is outside its profile access (`forbidden`), or the connection is missing the account's comment-management scope (`platformCapabilityMissing`) — nothing is sent to the platform in that case.
+     */
+    403: InboxErrorResponse;
+    /**
+     * No such account (`accountNotFound`), no such post for that account (`postNotFound`), the PostZen post has not published to this account yet (`postNotPublished`), or the platform reported the comment as missing.
+     */
+    404: InboxErrorResponse;
+    /**
+     * The account's connection is dead and must be reauthorized before its comments can be read or written.
+     */
+    424: InboxErrorResponse;
+    /**
+     * The platform rate limited the upstream request; `platformError` carries its wording and `Retry-After` gives the wait in seconds. TikTok throttling, including PostZen's per-account TikTok request budget, answers with the plain rate-limit body instead. PostZen's own per-key and per-operation limiters also return `429`, with the plain body `{"error":"rate_limited","retryAfter":<seconds>}`.
+     */
+    429: InboxErrorResponse;
+    /**
+     * Unexpected server error.
+     */
+    500: ErrorResponse;
+    /**
+     * The platform could not answer the request. `platformError` carries its wording.
+     */
+    502: InboxErrorResponse;
+};
+
+export type UnlikeInboxCommentError = UnlikeInboxCommentErrors[keyof UnlikeInboxCommentErrors];
+
+export type UnlikeInboxCommentResponses = {
+    /**
+     * Comment unliked.
+     */
+    200: InboxLikeResponse;
+};
+
+export type UnlikeInboxCommentResponse = UnlikeInboxCommentResponses[keyof UnlikeInboxCommentResponses];
+
+export type LikeInboxCommentData = {
+    body: InboxHideRequest;
+    path: {
+        /**
+         * Post the comments belong to. Accepts a PostZen post id — resolved to the id the post was published under for `accountId` — or the platform's own post/media id, which is the common case because the inbox covers every post the account has, not only the ones PostZen published. Instagram and Facebook also accept a comment id here.
+         */
+        postId: string;
+        /**
+         * Platform id of the comment to like or unlike.
+         */
+        commentId: string;
+    };
+    query?: never;
+    url: '/v1/inbox/comments/{postId}/{commentId}/like';
+};
+
+export type LikeInboxCommentErrors = {
+    /**
+     * A parameter is missing or malformed (a plain `{ error }` body), the account is an Instagram or Threads account, which have no comment-like API (`unsupported`), or the account is not on a platform the inbox supports (`platformUnsupported`). A platform-rejected identifier or parameter also lands here, with `platformError` carrying the platform's wording.
+     */
+    400: InboxErrorResponse;
+    /**
+     * Missing or invalid API key.
+     */
+    401: ErrorResponse;
+    /**
+     * The API key is read-only, the account is outside its profile access (`forbidden`), or the connection is missing the account's comment-management scope (`platformCapabilityMissing`) — nothing is sent to the platform in that case.
+     */
+    403: InboxErrorResponse;
+    /**
+     * No such account (`accountNotFound`), no such post for that account (`postNotFound`), the PostZen post has not published to this account yet (`postNotPublished`), or the platform reported the comment as missing.
+     */
+    404: InboxErrorResponse;
+    /**
+     * The account's connection is dead and must be reauthorized before its comments can be read or written.
+     */
+    424: InboxErrorResponse;
+    /**
+     * The platform rate limited the upstream request; `platformError` carries its wording and `Retry-After` gives the wait in seconds. TikTok throttling, including PostZen's per-account TikTok request budget, answers with the plain rate-limit body instead. PostZen's own per-key and per-operation limiters also return `429`, with the plain body `{"error":"rate_limited","retryAfter":<seconds>}`.
+     */
+    429: InboxErrorResponse;
+    /**
+     * Unexpected server error.
+     */
+    500: ErrorResponse;
+    /**
+     * The platform could not answer the request. `platformError` carries its wording.
+     */
+    502: InboxErrorResponse;
+};
+
+export type LikeInboxCommentError = LikeInboxCommentErrors[keyof LikeInboxCommentErrors];
+
+export type LikeInboxCommentResponses = {
+    /**
+     * Comment liked.
+     */
+    200: InboxLikeResponse;
+};
+
+export type LikeInboxCommentResponse = LikeInboxCommentResponses[keyof LikeInboxCommentResponses];
+
+export type SendInboxCommentPrivateReplyData = {
+    body: InboxPrivateReplyRequest;
+    headers?: {
+        /**
+         * Replay protection. Retrying with the same key and the same body replays the stored outcome and sets `Idempotent-Replayed: true`; the same key with a different body, or reused for another comment or for a direct message send, is a 422, and a key whose first request is still in flight is a 409. A reply whose outcome could not be confirmed (`502 providerOutcomeUnknown`) is stored as a terminal outcome, so retrying that key returns the same 502 rather than risking a second reply. Keys are retained for 24 hours.
+         */
+        'Idempotency-Key'?: string;
+    };
+    path: {
+        /**
+         * Post the comment is on: the platform's own post/media id or a PostZen post id. It scopes the `Idempotency-Key`; the reply itself is addressed to `commentId`.
+         */
+        postId: string;
+        /**
+         * Platform id of the comment to answer privately.
+         */
+        commentId: string;
+    };
+    query?: never;
+    url: '/v1/inbox/comments/{postId}/{commentId}/private-reply';
+};
+
+export type SendInboxCommentPrivateReplyErrors = {
+    /**
+     * A parameter is missing or malformed (`param` names the field when the message body failed validation), a field a private reply does not take was sent, the field is valid but not on this account's platform (`unsupported`), the account is not an Instagram account or Facebook Page (`platformUnsupported`), the comment's one private reply is already used or Meta will not take one for it (`privateReplyConsumed`), or Meta refused a send it could accept at another time (`PLATFORM_LIMITATION`).
+     */
+    400: InboxDmErrorResponse;
+    /**
+     * Missing or invalid API key.
+     */
+    401: ErrorResponse;
+    /**
+     * The plan's monthly inbox send allowance is used up (`freeInboxSendLimitExceeded`). Nothing was sent.
+     */
+    402: PaymentRequiredError;
+    /**
+     * The account is outside the API key's profile access (`forbidden`), or the connection is missing the messaging scope a private reply needs (`platformCapabilityMissing`). Reconnect the account to grant it.
+     */
+    403: InboxDmErrorResponse;
+    /**
+     * No such account (`accountNotFound`).
+     */
+    404: InboxDmErrorResponse;
+    /**
+     * A request with the same `Idempotency-Key` is still in flight (`idempotencyInFlight`); retry once it settles. Or another app connected to the Facebook Page controls the Messenger conversation (`notThreadOwner`).
+     */
+    409: InboxDmErrorResponse;
+    /**
+     * That `Idempotency-Key` was already used with a different request body (`idempotencyConflict`).
+     */
+    422: InboxDmErrorResponse;
+    /**
+     * The connection needs to be reauthorized before its messages can be read (`connectionDead`).
+     */
+    424: InboxDmErrorResponse;
+    /**
+     * Rate limit exceeded. Retry after the interval indicated by the `Retry-After` header.
+     */
+    429: RateLimitError;
+    /**
+     * Unexpected server error.
+     */
+    500: ErrorResponse;
+    /**
+     * The request to Meta did not come back (timeout or transport fault), so PostZen cannot confirm whether the reply was delivered (`providerOutcomeUnknown`). Check the person's inbox thread before trying again: retrying the same `Idempotency-Key` returns this same response. Other failures Meta could not answer also land here.
+     */
+    502: InboxDmErrorResponse;
+};
+
+export type SendInboxCommentPrivateReplyError = SendInboxCommentPrivateReplyErrors[keyof SendInboxCommentPrivateReplyErrors];
+
+export type SendInboxCommentPrivateReplyResponses = {
+    /**
+     * Private reply sent. `Idempotent-Replayed: true` on the response means this was a replay of an earlier identical request rather than a new send.
+     */
+    200: InboxPrivateReplyResponse;
+};
+
+export type SendInboxCommentPrivateReplyResponse = SendInboxCommentPrivateReplyResponses[keyof SendInboxCommentPrivateReplyResponses];
+
 export type ListInboxConversationsData = {
     body?: never;
     path?: never;
     query?: {
         /**
-         * Restrict the read to one connected account. Omitted, every Instagram account the key can reach is queried.
+         * Restrict the read to one connected account. Omitted, every Instagram account and Facebook Page the key can reach is queried.
          */
         accountId?: string;
         /**
@@ -5089,9 +6063,9 @@ export type ListInboxConversationsData = {
          */
         profileId?: string;
         /**
-         * Restrict the read to one platform. Direct messages cover Instagram only; any other value is a validation error.
+         * Restrict the read to one platform. Direct messages cover Instagram and Facebook; any other value is a validation error.
          */
-        platform?: 'instagram';
+        platform?: 'instagram' | 'facebook';
         /**
          * Return only active or only archived threads. Archive state is PostZen-local.
          */
@@ -5167,7 +6141,7 @@ export type SearchInboxConversationsData = {
          */
         direction?: 'incoming' | 'outgoing';
         /**
-         * Restrict the read to one connected account. Omitted, every Instagram account the key can reach is queried.
+         * Restrict the read to one connected account. Omitted, every Instagram account and Facebook Page the key can reach is queried.
          */
         accountId?: string;
         /**
@@ -5175,9 +6149,9 @@ export type SearchInboxConversationsData = {
          */
         profileId?: string;
         /**
-         * Restrict the read to one platform. Direct messages cover Instagram only; any other value is a validation error.
+         * Restrict the read to one platform. Direct messages cover Instagram and Facebook; any other value is a validation error.
          */
-        platform?: 'instagram';
+        platform?: 'instagram' | 'facebook';
         /**
          * Page size.
          */
@@ -5399,6 +6373,60 @@ export type MarkInboxConversationReadResponses = {
 
 export type MarkInboxConversationReadResponse = MarkInboxConversationReadResponses[keyof MarkInboxConversationReadResponses];
 
+export type SendInboxTypingIndicatorData = {
+    body: InboxConversationReadRequest;
+    path: {
+        /**
+         * The platform's own conversation (thread) id, as returned in `id` by the list and search endpoints — not a PostZen document id.
+         */
+        conversationId: string;
+    };
+    query?: never;
+    url: '/v1/inbox/conversations/{conversationId}/typing';
+};
+
+export type SendInboxTypingIndicatorErrors = {
+    /**
+     * A parameter is missing or malformed (a plain `{ error }` body), the account is an Instagram account (`unsupported`), or the account is not on a platform direct messages support (`platformUnsupported`).
+     */
+    400: InboxDmErrorResponse;
+    /**
+     * Missing or invalid API key.
+     */
+    401: ErrorResponse;
+    /**
+     * The account is outside the API key's profile access (`forbidden`), or the connection is missing the messaging scope this call needs (`platformCapabilityMissing`). Reconnect the account to grant it.
+     */
+    403: InboxDmErrorResponse;
+    /**
+     * No such account (`accountNotFound`) or no such conversation for that account (`conversationNotFound`).
+     */
+    404: InboxDmErrorResponse;
+    /**
+     * The connection needs to be reauthorized before its messages can be read (`connectionDead`).
+     */
+    424: InboxDmErrorResponse;
+    /**
+     * Rate limit exceeded. Retry after the interval indicated by the `Retry-After` header.
+     */
+    429: RateLimitError;
+    /**
+     * Unexpected server error.
+     */
+    500: ErrorResponse;
+};
+
+export type SendInboxTypingIndicatorError = SendInboxTypingIndicatorErrors[keyof SendInboxTypingIndicatorErrors];
+
+export type SendInboxTypingIndicatorResponses = {
+    /**
+     * Indicator requested.
+     */
+    200: InboxTypingResponse;
+};
+
+export type SendInboxTypingIndicatorResponse = SendInboxTypingIndicatorResponses[keyof SendInboxTypingIndicatorResponses];
+
 export type ListInboxConversationMessagesData = {
     body?: never;
     path: {
@@ -5490,13 +6518,17 @@ export type SendInboxMessageData = {
 
 export type SendInboxMessageErrors = {
     /**
-     * A parameter is missing or malformed, `message` and `attachmentUrl` were combined, the account is not on a supported platform (`platformUnsupported`), or the platform refused a send it could accept at another time (`PLATFORM_LIMITATION`).
+     * A parameter is missing or malformed (`param` names the field when the message body failed validation), two body shapes were combined, the field is valid but not on this account's platform (`unsupported`), the account is not on a supported platform (`platformUnsupported`), or the platform refused a send it could accept at another time (`PLATFORM_LIMITATION`; a 24-hour window refusal also carries the stored `lastInboundAt` and `replyWindowClosesAt`).
      */
     400: InboxDmErrorResponse;
     /**
      * Missing or invalid API key.
      */
     401: ErrorResponse;
+    /**
+     * The plan's monthly inbox send allowance is used up (`freeInboxSendLimitExceeded`). Nothing was sent.
+     */
+    402: PaymentRequiredError;
     /**
      * The account is outside the API key's profile access (`forbidden`), or the connection is missing the messaging scope this call needs (`platformCapabilityMissing`). Reconnect the account to grant it.
      */
@@ -5506,7 +6538,7 @@ export type SendInboxMessageErrors = {
      */
     404: InboxDmErrorResponse;
     /**
-     * A request with the same `Idempotency-Key` is still in flight (`idempotencyInFlight`). Retry once it settles.
+     * A request with the same `Idempotency-Key` is still in flight (`idempotencyInFlight`); retry once it settles. Or another app connected to the Facebook Page controls this Messenger conversation (`notThreadOwner`), so Meta refused the send; nothing was sent.
      */
     409: InboxDmErrorResponse;
     /**
@@ -5541,6 +6573,143 @@ export type SendInboxMessageResponses = {
 };
 
 export type SendInboxMessageResponse = SendInboxMessageResponses[keyof SendInboxMessageResponses];
+
+export type RemoveInboxMessageReactionData = {
+    body?: never;
+    path: {
+        /**
+         * The platform's own conversation (thread) id, as returned in `id` by the list and search endpoints — not a PostZen document id.
+         */
+        conversationId: string;
+        /**
+         * Platform message id, as returned in `id` by the list-messages endpoint (`m_...` on Messenger). The message must already be in PostZen's synced copy of this conversation.
+         */
+        messageId: string;
+    };
+    query: {
+        /**
+         * PostZen account id that owns the conversation.
+         */
+        accountId: string;
+    };
+    url: '/v1/inbox/conversations/{conversationId}/messages/{messageId}/reactions';
+};
+
+export type RemoveInboxMessageReactionErrors = {
+    /**
+     * A parameter is missing or malformed (a plain `{ error }` body), the account is an Instagram account (`unsupported`), the account is not on a platform direct messages support (`platformUnsupported`), or Meta refused the reaction for a reason that may pass at another time (`PLATFORM_LIMITATION`).
+     */
+    400: InboxDmErrorResponse;
+    /**
+     * Missing or invalid API key.
+     */
+    401: ErrorResponse;
+    /**
+     * The account is outside the API key's profile access (`forbidden`), or the connection is missing the messaging scope this call needs (`platformCapabilityMissing`). Reconnect the account to grant it.
+     */
+    403: InboxDmErrorResponse;
+    /**
+     * No such account (`accountNotFound`), no such conversation for that account (`conversationNotFound`), or no such message in that conversation (`messageNotFound`).
+     */
+    404: InboxDmErrorResponse;
+    /**
+     * Another app connected to the Facebook Page controls this Messenger conversation (`notThreadOwner`), so Meta refused the reaction.
+     */
+    409: InboxDmErrorResponse;
+    /**
+     * The connection needs to be reauthorized before its messages can be read (`connectionDead`).
+     */
+    424: InboxDmErrorResponse;
+    /**
+     * Rate limit exceeded. Retry after the interval indicated by the `Retry-After` header.
+     */
+    429: RateLimitError;
+    /**
+     * Unexpected server error.
+     */
+    500: ErrorResponse;
+    /**
+     * Meta could not answer the request. `platformError` carries its envelope.
+     */
+    502: InboxDmErrorResponse;
+};
+
+export type RemoveInboxMessageReactionError = RemoveInboxMessageReactionErrors[keyof RemoveInboxMessageReactionErrors];
+
+export type RemoveInboxMessageReactionResponses = {
+    /**
+     * Reaction removed.
+     */
+    200: InboxMessageReactionResponse;
+};
+
+export type RemoveInboxMessageReactionResponse = RemoveInboxMessageReactionResponses[keyof RemoveInboxMessageReactionResponses];
+
+export type AddInboxMessageReactionData = {
+    body: InboxMessageReactionRequest;
+    path: {
+        /**
+         * The platform's own conversation (thread) id, as returned in `id` by the list and search endpoints — not a PostZen document id.
+         */
+        conversationId: string;
+        /**
+         * Platform message id, as returned in `id` by the list-messages endpoint (`m_...` on Messenger). The message must already be in PostZen's synced copy of this conversation.
+         */
+        messageId: string;
+    };
+    query?: never;
+    url: '/v1/inbox/conversations/{conversationId}/messages/{messageId}/reactions';
+};
+
+export type AddInboxMessageReactionErrors = {
+    /**
+     * A parameter is missing or malformed (a plain `{ error }` body), the account is an Instagram account (`unsupported`), the account is not on a platform direct messages support (`platformUnsupported`), or Meta refused the reaction for a reason that may pass at another time (`PLATFORM_LIMITATION`).
+     */
+    400: InboxDmErrorResponse;
+    /**
+     * Missing or invalid API key.
+     */
+    401: ErrorResponse;
+    /**
+     * The account is outside the API key's profile access (`forbidden`), or the connection is missing the messaging scope this call needs (`platformCapabilityMissing`). Reconnect the account to grant it.
+     */
+    403: InboxDmErrorResponse;
+    /**
+     * No such account (`accountNotFound`), no such conversation for that account (`conversationNotFound`), or no such message in that conversation (`messageNotFound`).
+     */
+    404: InboxDmErrorResponse;
+    /**
+     * Another app connected to the Facebook Page controls this Messenger conversation (`notThreadOwner`), so Meta refused the reaction.
+     */
+    409: InboxDmErrorResponse;
+    /**
+     * The connection needs to be reauthorized before its messages can be read (`connectionDead`).
+     */
+    424: InboxDmErrorResponse;
+    /**
+     * Rate limit exceeded. Retry after the interval indicated by the `Retry-After` header.
+     */
+    429: RateLimitError;
+    /**
+     * Unexpected server error.
+     */
+    500: ErrorResponse;
+    /**
+     * Meta could not answer the request. `platformError` carries its envelope.
+     */
+    502: InboxDmErrorResponse;
+};
+
+export type AddInboxMessageReactionError = AddInboxMessageReactionErrors[keyof AddInboxMessageReactionErrors];
+
+export type AddInboxMessageReactionResponses = {
+    /**
+     * Reaction added.
+     */
+    200: InboxMessageReactionResponse;
+};
+
+export type AddInboxMessageReactionResponse = AddInboxMessageReactionResponses[keyof AddInboxMessageReactionResponses];
 
 export type DeleteQueueSlotData = {
     body?: never;
@@ -5893,11 +7062,11 @@ export type GetAnalyticsData = {
          */
         source?: AnalyticsSource;
         /**
-         * Inclusive range start. Defaults to 90 days before `toDate`.
+         * Inclusive range start. Defaults to 90 days before `toDate`. The range may span at most 366 days, and `toDate` defaults to now, so an older `fromDate` needs a `toDate` within 366 days of it.
          */
         fromDate?: AnalyticsDate;
         /**
-         * Inclusive range end. Defaults to the current time.
+         * Inclusive range end. Defaults to the current time. Must be no more than 366 days after `fromDate`.
          */
         toDate?: AnalyticsDate;
         /**
@@ -5979,11 +7148,11 @@ export type GetPostTimelineData = {
          */
         postId: string;
         /**
-         * Inclusive range start. Defaults to 90 days before `toDate`.
+         * Inclusive range start. Defaults to 90 days before `toDate`. The range may span at most 366 days, and `toDate` defaults to now, so an older `fromDate` needs a `toDate` within 366 days of it.
          */
         fromDate?: AnalyticsDate;
         /**
-         * Inclusive range end. Defaults to the current time.
+         * Inclusive range end. Defaults to the current time. Must be no more than 366 days after `fromDate`.
          */
         toDate?: AnalyticsDate;
     };
@@ -6049,11 +7218,11 @@ export type GetDailyMetricsData = {
          */
         accountId?: string;
         /**
-         * Inclusive range start. Defaults to 180 days before `toDate`.
+         * Inclusive range start. Defaults to 180 days before `toDate`. The range may span at most 366 days, and `toDate` defaults to now, so an older `fromDate` needs a `toDate` within 366 days of it.
          */
         fromDate?: AnalyticsDate;
         /**
-         * Inclusive range end. Defaults to the current time.
+         * Inclusive range end. Defaults to the current time. Must be no more than 366 days after `fromDate`.
          */
         toDate?: AnalyticsDate;
         /**
@@ -6176,6 +7345,68 @@ export type GetBestTimeToPostResponses = {
 
 export type GetBestTimeToPostResponse = GetBestTimeToPostResponses[keyof GetBestTimeToPostResponses];
 
+export type GetAccountInsightsData = {
+    body?: never;
+    path?: never;
+    query: {
+        /**
+         * Connected account id.
+         */
+        accountId: string;
+        /**
+         * Inclusive range start. Defaults to 30 days before `toDate`. The range may span at most 366 days, and `toDate` defaults to now, so an older `fromDate` needs a `toDate` within 366 days of it.
+         */
+        fromDate?: AnalyticsDate;
+        /**
+         * Inclusive range end. Defaults to the current time. Must be no more than 366 days after `fromDate`.
+         */
+        toDate?: AnalyticsDate;
+    };
+    url: '/v1/analytics/account-insights';
+};
+
+export type GetAccountInsightsErrors = {
+    /**
+     * Invalid request.
+     */
+    400: ErrorResponse;
+    /**
+     * Missing or invalid API key.
+     */
+    401: ErrorResponse;
+    /**
+     * Analytics entitlement required.
+     */
+    402: ErrorResponse;
+    /**
+     * The API key does not have sufficient permission or profile access.
+     */
+    403: ErrorResponse;
+    /**
+     * Resource not found.
+     */
+    404: ErrorResponse;
+    /**
+     * Rate limit exceeded. Retry after the interval indicated by the `Retry-After` header.
+     */
+    429: RateLimitError;
+    /**
+     * Unexpected server error.
+     */
+    500: ErrorResponse;
+};
+
+export type GetAccountInsightsError = GetAccountInsightsErrors[keyof GetAccountInsightsErrors];
+
+export type GetAccountInsightsResponses = {
+    /**
+     * Account insights returned.
+     */
+    200: AccountInsightsResponse;
+};
+
+export type GetAccountInsightsResponse = GetAccountInsightsResponses[keyof GetAccountInsightsResponses];
+
 export type GetFollowerStatsData = {
     body?: never;
     path?: never;
@@ -6189,11 +7420,11 @@ export type GetFollowerStatsData = {
          */
         profileId?: string;
         /**
-         * Inclusive range start. Defaults to 30 days before `toDate`.
+         * Inclusive range start. Defaults to 30 days before `toDate`. The range may span at most 366 days, and `toDate` defaults to now, so an older `fromDate` needs a `toDate` within 366 days of it.
          */
         fromDate?: AnalyticsDate;
         /**
-         * Inclusive range end. Defaults to the current time.
+         * Inclusive range end. Defaults to the current time. Must be no more than 366 days after `fromDate`.
          */
         toDate?: AnalyticsDate;
         /**
@@ -6409,6 +7640,8 @@ export type ListCommentAutomationsData = {
     query?: {
         profileId?: string;
         accountId?: string;
+        limit?: number;
+        skip?: number;
     };
     url: '/v1/comment-automations';
 };
@@ -6476,7 +7709,7 @@ export type CreateCommentAutomationErrors = {
      */
     404: ErrorResponse;
     /**
-     * limitReached (100 per user) or duplicatePostAutomation (an active per-post automation already exists).
+     * limitReached (the plan's automation limit: Free 100, Starter 500, Pro 1,000, Scale 2,000), accountLimitReached (500 per connected account on every plan), or duplicatePostAutomation (an active per-post automation already exists).
      */
     409: ErrorResponse;
     /**
@@ -6526,10 +7759,6 @@ export type DeleteCommentAutomationErrors = {
      * Resource not found.
      */
     404: ErrorResponse;
-    /**
-     * limitReached (100 per user) or duplicatePostAutomation (an active per-post automation already exists).
-     */
-    409: ErrorResponse;
     /**
      * Rate limit exceeded. Retry after the interval indicated by the `Retry-After` header.
      */
@@ -6627,7 +7856,7 @@ export type UpdateCommentAutomationErrors = {
      */
     404: ErrorResponse;
     /**
-     * limitReached (100 per user) or duplicatePostAutomation (an active per-post automation already exists).
+     * duplicatePostAutomation (an active per-post automation already exists) or linkedPostDeleted (the post this automation is linked to was deleted).
      */
     409: ErrorResponse;
     /**
