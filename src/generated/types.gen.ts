@@ -72,7 +72,10 @@ export type CommentAutomation = {
      */
     commentReplyDelaySeconds: number;
     isActive: boolean;
-    linkTracking: false;
+    /**
+     * True when `followUp` is set: the link buttons go through a PostZen redirect so taps can be seen. Read-only; `followUp` switches it on.
+     */
+    linkTracking: boolean;
     id: string;
     /**
      * tiktok automations only post a public reply.
@@ -91,9 +94,17 @@ export type CommentAutomation = {
      */
     audience: CommentAutomationAudience;
     /**
-     * The Opening DM that actually goes out: the stored one, the defaults when `audience` filters by followers, or null when off. Not supported on TikTok (400 unsupported).
+     * The Opening DM that actually goes out: the stored one, the defaults when `audience` filters by followers or when `emailCapture` or `followUp` is set on a `comment` automation, or null when off. Not supported on TikTok (400 unsupported).
      */
     openingDm: CommentAutomationOpeningDm;
+    /**
+     * The email ask, or null when off. Not supported on TikTok (400 unsupported).
+     */
+    emailCapture: CommentAutomationEmailCapture;
+    /**
+     * The follow-up DM, or null when off. Not supported on TikTok (400 unsupported).
+     */
+    followUp: CommentAutomationFollowUp;
     /**
      * Not supported on TikTok (400 unsupported).
      */
@@ -136,7 +147,7 @@ export type CommentAutomationActions = {
 };
 
 /**
- * Maximum 100 automations per user; at most one active per-post automation for each account and post reference. alsoMatchInDms, clickTag and linkTracking:true return 400 unsupported. On a Facebook Page, trigger story_reply, audience and followGate also return 400 unsupported; actions.likeComment is Facebook only. Instagram accounts and Facebook Pages. A comment permits one private reply ever, within 7 days. Story replies (Instagram only) use normal DMs inside the 24-hour messaging window. Buttons and image cards (template) fall back to text with title and URL lines if Meta rejects the template. Reconnect the account on 403 platformCapabilityMissing to grant instagram_business_manage_comments and instagram_business_manage_messages on Instagram, or pages_messaging and pages_manage_metadata on a Facebook Page (plus pages_manage_engagement when commentReply is set). TikTok business accounts (connected through the TikTok Business app with comment access): the automation only posts a PUBLIC reply under the matching comment, because TikTok has no private reply to a comment. On TikTok, commentReply is required; trigger must be comment; dmMessage, dmMessageVariations, buttons, template, audience, followGate, openingDm and dmDelaySeconds return 400 unsupported (on PATCH, null or an empty array is accepted as a no-op). Replies are capped at 100 per account per hour; over the cap a reply waits and is skipped as reply_rate_limited after 6 hours. A TikTok account connected without comment access returns 400 validation: reconnect it to enable comments.
+ * Maximum 100 automations per user; at most one active per-post automation for each account and post reference. alsoMatchInDms, clickTag and linkTracking:true return 400 unsupported. On a Facebook Page, trigger story_reply, audience and followGate also return 400 unsupported; actions.likeComment is Facebook only. Instagram accounts and Facebook Pages. A comment permits one private reply ever, within 7 days. Story replies (Instagram only) use normal DMs inside the 24-hour messaging window. Buttons and image cards (template) fall back to text with title and URL lines if Meta rejects the template. Reconnect the account on 403 platformCapabilityMissing to grant instagram_business_manage_comments and instagram_business_manage_messages on Instagram, or pages_messaging and pages_manage_metadata on a Facebook Page (plus pages_manage_engagement when commentReply is set). TikTok business accounts (connected through the TikTok Business app with comment access): the automation only posts a PUBLIC reply under the matching comment, because TikTok has no private reply to a comment. On TikTok, commentReply is required; trigger must be comment; dmMessage, dmMessageVariations, buttons, template, audience, followGate, openingDm, emailCapture, followUp and dmDelaySeconds return 400 unsupported (on PATCH, null or an empty array is accepted as a no-op). Replies are capped at 100 per account per hour; over the cap a reply waits and is skipped as reply_rate_limited after 6 hours. A TikTok account connected without comment access returns 400 validation: reconnect it to enable comments.
  */
 export type CommentAutomationCreateRequest = {
     /**
@@ -210,15 +221,26 @@ export type CommentAutomationCreateRequest = {
      */
     commentReplyDelaySeconds?: number;
     isActive?: boolean;
+    /**
+     * Only false is accepted; true returns 400 unsupported. Click tracking is switched on by `followUp`.
+     */
     linkTracking?: false;
     /**
      * Instagram only: a Facebook automation returns 400 unsupported. Not supported on TikTok (400 unsupported).
      */
     audience?: CommentAutomationAudience;
     /**
-     * Send an object (even `{}` for the defaults) to turn the Opening DM on. Omit to leave it off, unless `audience` filters by followers. Not supported on TikTok (400 unsupported).
+     * Send an object (even `{}` for the defaults) to turn the Opening DM on. Omit to leave it off, unless `audience` filters by followers, or `emailCapture` or `followUp` is set on a `comment` automation. Not supported on TikTok (400 unsupported).
      */
     openingDm?: CommentAutomationOpeningDm;
+    /**
+     * Send an object (even `{}` for the defaults) to turn the email ask on. Omit to leave it off. Paid plans only: 403 planRequired on Free. Not supported on TikTok (400 unsupported).
+     */
+    emailCapture?: CommentAutomationEmailCapture;
+    /**
+     * Send an object (even `{}` for the defaults) to turn the follow-up DM on. Omit to leave it off. Needs at least one link button in `buttons` or `template`. Paid plans only: 403 planRequired on Free. Not supported on TikTok (400 unsupported).
+     */
+    followUp?: CommentAutomationFollowUp;
     /**
      * Instagram only: a Facebook automation returns 400 unsupported. Not supported on TikTok (400 unsupported).
      */
@@ -228,7 +250,7 @@ export type CommentAutomationCreateRequest = {
 };
 
 /**
- * Partial update. accountId is immutable. Enabling checks capabilities and duplicate per-post limits. Unsupported fields are rejected as on create. TikTok business accounts (connected through the TikTok Business app with comment access): the automation only posts a PUBLIC reply under the matching comment, because TikTok has no private reply to a comment. On TikTok, commentReply is required; trigger must be comment; dmMessage, dmMessageVariations, buttons, template, audience, followGate, openingDm and dmDelaySeconds return 400 unsupported (on PATCH, null or an empty array is accepted as a no-op). Replies are capped at 100 per account per hour; over the cap a reply waits and is skipped as reply_rate_limited after 6 hours. A TikTok account connected without comment access returns 400 validation: reconnect it to enable comments.
+ * Partial update. accountId is immutable. Enabling checks capabilities and duplicate per-post limits. Unsupported fields are rejected as on create. TikTok business accounts (connected through the TikTok Business app with comment access): the automation only posts a PUBLIC reply under the matching comment, because TikTok has no private reply to a comment. On TikTok, commentReply is required; trigger must be comment; dmMessage, dmMessageVariations, buttons, template, audience, followGate, openingDm, emailCapture, followUp and dmDelaySeconds return 400 unsupported (on PATCH, null or an empty array is accepted as a no-op). Replies are capped at 100 per account per hour; over the cap a reply waits and is skipped as reply_rate_limited after 6 hours. A TikTok account connected without comment access returns 400 validation: reconnect it to enable comments.
  */
 export type CommentAutomationUpdateRequest = {
     /**
@@ -298,15 +320,26 @@ export type CommentAutomationUpdateRequest = {
      */
     commentReplyDelaySeconds?: number;
     isActive?: boolean;
+    /**
+     * Only false is accepted; true returns 400 unsupported. Click tracking is switched on by `followUp`.
+     */
     linkTracking?: false;
     /**
      * Instagram only: a Facebook automation returns 400 unsupported. On PATCH, null clears it. Not supported on TikTok (400 unsupported).
      */
     audience?: CommentAutomationAudience;
     /**
-     * Send null to turn the Opening DM off. A follower-based `audience` still sends the defaults. Not supported on TikTok (400 unsupported).
+     * Send null to turn the Opening DM off. A follower-based `audience`, or `emailCapture` or `followUp` on a `comment` automation, still sends the defaults. Not supported on TikTok (400 unsupported).
      */
     openingDm?: CommentAutomationOpeningDm;
+    /**
+     * Send an object to turn the email ask on or change it. Send null to turn it off. Paid plans only: 403 planRequired on Free. Not supported on TikTok (400 unsupported).
+     */
+    emailCapture?: CommentAutomationEmailCapture;
+    /**
+     * Send an object to turn the follow-up DM on or change it. Send null to turn it off. While it is on, the automation must keep at least one link button. Paid plans only: 403 planRequired on Free. Not supported on TikTok (400 unsupported).
+     */
+    followUp?: CommentAutomationFollowUp;
     /**
      * Instagram only: a Facebook automation returns 400 unsupported. On PATCH, null clears it. Not supported on TikTok (400 unsupported).
      */
@@ -340,7 +373,7 @@ export type CommentAutomationLog = {
     commentReplyError?: string;
     source: 'comment' | 'story_reply';
     /**
-     * gated: a button DM (Opening DM or follow request) went out and we are waiting for the tap; it flips to sent or skipped when they tap. A tap from someone who still does not follow keeps it gated for another tap.
+     * gated: a DM went out and we are waiting for the person: a tap on a button DM (Opening DM or follow request), or a reply to the email ask (`gateStage` email). It flips to sent or skipped when they tap or reply. A tap from someone who still does not follow keeps it gated for another tap. A first reply that is not an email address gets the retry message and keeps it gated.
      */
     status: 'pending' | 'sent' | 'failed' | 'skipped' | 'gated';
     buttonsDropped?: boolean;
@@ -349,9 +382,9 @@ export type CommentAutomationLog = {
     createdAt: string;
     updatedAt: string;
     /**
-     * Which button DM a gated log is waiting on: `opening` (the Opening DM) or `follow` (the follow request).
+     * What a gated log is waiting on: `opening` (a tap on the Opening DM), `follow` (a tap on the follow request) or `email` (a reply to the email ask).
      */
-    gateStage?: 'opening' | 'follow';
+    gateStage?: 'opening' | 'follow' | 'email';
     gateMessageId?: string;
     /**
      * Messaging id of the commenter: the Instagram-scoped id on Instagram, the Page-scoped id (PSID) on Facebook.
@@ -400,6 +433,54 @@ export type CommentAutomationLog = {
      * The id of the posted public reply.
      */
     commentReplyCommentId?: string;
+    /**
+     * The email address the person sent in reply to the email ask, lowercased.
+     */
+    collectedEmail?: string;
+    /**
+     * Replies to the email ask that were not an email address.
+     */
+    emailAttempts?: number;
+    /**
+     * True when the link DM went out without an email, because the reply after the retry message was still not an email address.
+     */
+    emailSkipped?: boolean;
+    /**
+     * When the email ask was sent.
+     */
+    emailAskedAt?: string;
+    /**
+     * When the latest reply to the email ask arrived.
+     */
+    emailRepliedAt?: string;
+    /**
+     * When the person first tapped a tracked link button. Only automations with `followUp` track taps.
+     */
+    linkClickedAt?: string;
+    /**
+     * Outcome of the follow-up DM. Absent when no follow-up was scheduled.
+     */
+    followUpStatus?: 'pending' | 'sent' | 'skipped' | 'failed';
+    /**
+     * When the follow-up DM is due, while `followUpStatus` is pending.
+     */
+    followUpDueAt?: string;
+    /**
+     * Why the follow-up DM was skipped. window_closed: Meta's 24-hour messaging window had closed. follow_up_removed: `followUp` was turned off before it was due.
+     */
+    followUpSkipReason?: 'link_clicked' | 'window_closed' | 'automation_inactive' | 'follow_up_removed' | 'contact_blocked' | 'contact_unsubscribed';
+    /**
+     * Why sending the follow-up DM failed.
+     */
+    followUpError?: string;
+    /**
+     * The id of the sent follow-up DM.
+     */
+    followUpMessageId?: string;
+    /**
+     * When the follow-up DM was sent.
+     */
+    followUpSentAt?: string;
 };
 
 export type CommentAutomationListResponse = {
@@ -2409,7 +2490,7 @@ export type ApiKeyCreateResponse = {
 /**
  * Webhook event type. See the Webhook Events section for each event's trigger and payload. Receivers should tolerate additional event types in future API versions.
  */
-export type WebhookEvent = 'post.scheduled' | 'post.published' | 'post.partially_failed' | 'post.failed' | 'post.cancelled' | 'post.platform.published' | 'post.platform.failed' | 'post.external.created' | 'account.connected' | 'account.needs_reauth' | 'account.disconnected' | 'analytics.synced' | 'conversation.started' | 'message.received' | 'message.sent' | 'message.edited' | 'reaction.received' | 'comment.received' | 'contact.tag_added' | 'contact.tag_removed' | 'contact.field_changed' | 'webhook.test';
+export type WebhookEvent = 'post.scheduled' | 'post.published' | 'post.partially_failed' | 'post.failed' | 'post.cancelled' | 'post.platform.published' | 'post.platform.failed' | 'post.external.created' | 'account.connected' | 'account.needs_reauth' | 'account.disconnected' | 'analytics.synced' | 'conversation.started' | 'message.received' | 'message.sent' | 'message.edited' | 'reaction.received' | 'comment.received' | 'contact.tag_added' | 'contact.tag_removed' | 'contact.field_changed' | 'contact.email_captured' | 'webhook.test';
 
 /**
  * Platform of the account an event refers to. Webhook payloads use `x` for X (Twitter).
@@ -2903,6 +2984,35 @@ export type WebhookContactFieldEventData = {
     value: boolean | null;
 };
 
+export type WebhookContactEmailCapturedEventData = {
+    contact: WebhookContactEventContact;
+    /**
+     * The captured address, lowercased.
+     */
+    email: string;
+    /**
+     * True when the address was written to the contact's email; false when the contact already had an email or another contact in the profile holds this address.
+     */
+    savedToContact: boolean;
+    /**
+     * What collected the address.
+     */
+    source: 'comment_automation';
+    /**
+     * The comment automation whose email ask collected the address.
+     */
+    automationId: string;
+    /**
+     * The automation log entry for this person's run.
+     */
+    logId: string;
+    /**
+     * PostZen account the automation runs on.
+     */
+    accountId: string;
+    platform: 'instagram' | 'facebook';
+};
+
 export type WebhookTestEventData = {
     /**
      * The webhook endpoint being tested.
@@ -3129,6 +3239,26 @@ export type WebhookContactFieldEvent = {
      */
     createdAt: string;
     data: WebhookContactFieldEventData;
+};
+
+/**
+ * Envelope for `contact.email_captured`.
+ */
+export type WebhookContactEmailCapturedEvent = {
+    /**
+     * Event id (`evt_…`). Stable across automatic retries and manual redeliveries; deduplicate on it.
+     */
+    id: string;
+    type: 'contact.email_captured';
+    /**
+     * Payload version.
+     */
+    apiVersion: string;
+    /**
+     * When the event was created.
+     */
+    createdAt: string;
+    data: WebhookContactEmailCapturedEventData;
 };
 
 /**
@@ -3542,7 +3672,7 @@ export type CommentAutomationAudience = {
 };
 
 /**
- * A first DM with a button, sent as the private reply to the comment. Tapping the button counts as the person messaging you, which opens the 24-hour messaging window and lets Instagram reveal whether they follow you. Required for any `audience` rule: when `audience` filters by followers and no `openingDm` is set, the defaults are used. Ignored for story replies, which already count as a message.
+ * A first DM with a button, sent as the private reply to the comment. Tapping the button counts as the person messaging you, which opens the 24-hour messaging window and lets Instagram reveal whether they follow you. Required for any `audience` rule, and for `emailCapture` and `followUp` on a `comment` automation: when one of these is set and no `openingDm` is set, the defaults are used. Ignored for story replies, which already count as a message.
  */
 export type CommentAutomationOpeningDm = {
     /**
@@ -3553,6 +3683,34 @@ export type CommentAutomationOpeningDm = {
      * Trimmed. Empty or omitted uses the default.
      */
     buttonLabel?: string;
+};
+
+/**
+ * A DM that asks for the person's email before the link DM. The address they reply with is saved to the log's `collectedEmail`, and to the contact when the contact has no email yet. A contact that already has an email is not asked. If the reply is not an email address, `retryMessage` is sent once; if the next reply is still not one, the link DM goes out anyway and the log gets `emailSkipped: true`. On a `comment` automation it turns the Opening DM on (the defaults when `openingDm` is not set): after the private reply, Meta allows more DMs only once the person has messaged the account. Instagram and Facebook only. Paid plans only: on Free, create and update return 403 planRequired.
+ */
+export type CommentAutomationEmailCapture = {
+    /**
+     * The question. Trimmed. Empty or omitted uses the default.
+     */
+    message?: string;
+    /**
+     * Sent once when the reply is not an email address. Trimmed. Empty or omitted uses the default.
+     */
+    retryMessage?: string;
+};
+
+/**
+ * One more DM with the same link buttons, sent `delayMinutes` after the link DM when the person has not tapped any of its link buttons. To see taps, link buttons go through `https://api.postzen.dev/l/...`, which redirects to the button URL; the plain-text fallback keeps the original URLs. Needs at least one link button in `buttons` or in a `template` element (otherwise 400 validation). Sent at most once, only inside Meta's 24-hour messaging window, and never when Meta dropped the buttons from the link DM (`buttonsDropped`). The log records the outcome in `followUpStatus`. On a `comment` automation it turns the Opening DM on (the defaults when `openingDm` is not set). Instagram and Facebook only. Paid plans only: on Free, create and update return 403 planRequired.
+ */
+export type CommentAutomationFollowUp = {
+    /**
+     * Text above the buttons. Trimmed. Empty or omitted uses the default.
+     */
+    message?: string;
+    /**
+     * Minutes to wait after the link DM. At most 1380 (23 hours), to stay inside Meta's 24-hour window.
+     */
+    delayMinutes?: number;
 };
 
 /**
@@ -7624,7 +7782,7 @@ export type CreateCommentAutomationErrors = {
      */
     401: ErrorResponse;
     /**
-     * The API key does not have sufficient permission or profile access.
+     * The API key is read-only, the account is outside its profile access (`forbidden`), the connection is missing a scope the automation needs (`platformCapabilityMissing`), or `emailCapture` or `followUp` is set on the Free plan (`planRequired`).
      */
     403: ErrorResponse;
     /**
@@ -7771,7 +7929,7 @@ export type UpdateCommentAutomationErrors = {
      */
     401: ErrorResponse;
     /**
-     * The API key does not have sufficient permission or profile access.
+     * The API key is read-only, the account is outside its profile access (`forbidden`), the connection is missing a scope the automation needs (`platformCapabilityMissing`), or the automation would keep `emailCapture` or `followUp` on the Free plan (`planRequired`). On Free, a PATCH that only turns them off, or only sets `isActive` to false, is still accepted.
      */
     403: ErrorResponse;
     /**
