@@ -1329,7 +1329,7 @@ export type InboxCommentedPost = {
     permalink?: string;
     createdTime: string;
     /**
-     * Comment count the platform reported at the last refresh. Absent when the platform reports none (Threads).
+     * Comment count the platform reported at the last refresh. Absent when no count has been read, which happens only on some Threads posts (see the operation description).
      */
     commentCount?: number;
     /**
