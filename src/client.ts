@@ -43,6 +43,7 @@ import {
   getPost,
   getPostTimeline,
   getProfile,
+  getUsage,
   getWebhook,
   hideInboxComment,
   likeInboxComment,
@@ -405,6 +406,13 @@ export class PostZen {
     getFollowerStats: ((options?: Parameters<typeof getFollowerStats>[0]) => getFollowerStats(this._withRequestOptions(options) as Parameters<typeof getFollowerStats>[0])) as typeof getFollowerStats,
     getPostTimeline: ((options?: Parameters<typeof getPostTimeline>[0]) => getPostTimeline(this._withRequestOptions(options) as Parameters<typeof getPostTimeline>[0])) as typeof getPostTimeline,
     syncExternalPosts: ((options?: Parameters<typeof syncExternalPosts>[0]) => syncExternalPosts(this._withRequestOptions(options) as Parameters<typeof syncExternalPosts>[0])) as typeof syncExternalPosts,
+  };
+
+  /**
+   * usage API
+   */
+  usage = {
+    getUsage: ((options?: Parameters<typeof getUsage>[0]) => getUsage(this._withRequestOptions(options) as Parameters<typeof getUsage>[0])) as typeof getUsage,
   };
 
   constructor(options: ClientOptions = {}) {

@@ -447,4 +447,12 @@ describe('Endpoint Methods', () => {
 
   });
 
+  describe('usage', () => {
+    it('has getUsage', () => {
+      expect(client.usage.getUsage).toBeDefined();
+      expect(client.usage.getUsage).toBeTypeOf('function');
+    });
+
+  });
+
 });

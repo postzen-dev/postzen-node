@@ -841,9 +841,16 @@ export type PaymentRequiredError = {
     code: 'paymentRequired';
     reason: 'freeTierExceeded' | 'xRequiresPaymentMethod' | 'accountPaused' | 'freePostLimitExceeded' | 'freeInboxSendLimitExceeded';
     documentationUrl: string;
+    /**
+     * Dashboard billing page. Kept for compatibility; prefer `upgradeUrl`.
+     */
     dashboardUrl: string;
     /**
-     * Reason-specific context. Account-connection limits use the plan and account fields; `freePostLimitExceeded` uses `postsUsed`, `postLimit` and `periodEndsAt`.
+     * Billing link to share with the user. For `freePostLimitExceeded` and `freeTierExceeded` it carries attribution parameters; otherwise it equals `dashboardUrl`. Upgrading happens in the user's browser, and the blocked request works right after.
+     */
+    upgradeUrl: string;
+    /**
+     * Reason-specific context. Account-connection limits use the plan and account fields; `freePostLimitExceeded` uses `postsUsed`, `postLimit` and `periodEndsAt`. Both plan-limit reasons may include `firstMonthOffer`.
      */
     details?: {
         planId?: 'free' | 'starter' | 'pro' | 'scale';
@@ -866,6 +873,7 @@ export type PaymentRequiredError = {
          * When the monthly post allowance resets: the start of the next UTC month.
          */
         periodEndsAt?: string;
+        firstMonthOffer?: FirstMonthOffer;
     };
 };
 
@@ -2391,6 +2399,7 @@ export type CreatePostResponse = {
          * Dashboard billing page, where the user can move to a plan with unlimited posts.
          */
         upgradeUrl: string;
+        firstMonthOffer?: FirstMonthOffer;
     };
 };
 
@@ -4204,6 +4213,67 @@ export type CommentAutomationRepeatPolicy = {
     cooldownHours?: number;
 };
 
+/**
+ * A first-month discount the user can still claim when starting a monthly paid plan. Present only while the offer is open.
+ */
+export type FirstMonthOffer = {
+    /**
+     * Discount on the first month of a monthly paid plan, in percent.
+     */
+    percentOff: number;
+    /**
+     * When the offer expires.
+     */
+    endsAt: string;
+};
+
+export type UsageResponse = {
+    /**
+     * The user's current plan.
+     */
+    planId: 'free' | 'starter' | 'pro' | 'scale' | 'starter_comp' | 'admin';
+    /**
+     * Display name of the plan, for example `Free`.
+     */
+    planName: string;
+    /**
+     * Platform-posts this UTC month. Each target account of a post counts as one; drafts, failures and cancellations do not count.
+     */
+    posts: {
+        /**
+         * Platform-posts counted this month. `null` on plans without a monthly limit, which are not counted.
+         */
+        used: number | null;
+        /**
+         * The plan's monthly platform-post allowance, or `null` when posts are unlimited.
+         */
+        limit: number | null;
+        /**
+         * Platform-posts left this month, or `null` when posts are unlimited.
+         */
+        remaining: number | null;
+        /**
+         * When the monthly allowance resets: the start of the next UTC month.
+         */
+        periodEndsAt: string;
+    };
+    accounts: {
+        /**
+         * Connected accounts across all profiles, including accounts that need reauthorization.
+         */
+        connected: number;
+        /**
+         * Accounts the plan includes, or `null` when unlimited. The Free plan cannot go past it; paid plans bill each extra account.
+         */
+        included: number | null;
+    };
+    /**
+     * Dashboard billing page, where the user can change plans. Share it with the user; upgrading happens in their browser.
+     */
+    upgradeUrl: string;
+    firstMonthOffer?: FirstMonthOffer;
+};
+
 export type ListProfilesData = {
     body?: never;
     path?: never;
@@ -4507,6 +4577,39 @@ export type DisconnectAccountResponses = {
 };
 
 export type DisconnectAccountResponse = DisconnectAccountResponses[keyof DisconnectAccountResponses];
+
+export type GetUsageData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/usage';
+};
+
+export type GetUsageErrors = {
+    /**
+     * Missing or invalid API key.
+     */
+    401: ErrorResponse;
+    /**
+     * Rate limit exceeded. Retry after the interval indicated by the `Retry-After` header.
+     */
+    429: RateLimitError;
+    /**
+     * Unexpected server error.
+     */
+    500: ErrorResponse;
+};
+
+export type GetUsageError = GetUsageErrors[keyof GetUsageErrors];
+
+export type GetUsageResponses = {
+    /**
+     * Usage returned.
+     */
+    200: UsageResponse;
+};
+
+export type GetUsageResponse = GetUsageResponses[keyof GetUsageResponses];
 
 export type GetPinterestBoardsData = {
     body?: never;
