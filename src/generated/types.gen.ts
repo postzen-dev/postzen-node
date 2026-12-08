@@ -2109,6 +2109,10 @@ export type InstagramSettings = {
          */
         graduationStrategy: 'MANUAL' | 'SS_PERFORMANCE';
     };
+    /**
+     * Adds Instagram's "AI info" label, Meta's self-disclosure for AI-generated or AI-edited content. Sent as `is_ai_generated` when the media container is created, on feed posts, reels, stories, and carousels. On a carousel the label goes on the carousel itself, never on its individual items, because Meta rejects it there. The API can only set the label at creation, so publish with it on rather than adding it later. Instagram may still apply its own AI label to media it detects as AI-generated. Also accepted as `is_ai_generated`, `aiGenerated`, `isAigc`, and `is_aigc`.
+     */
+    isAiGenerated?: boolean;
 };
 
 export type FacebookSettings = {
