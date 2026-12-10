@@ -2239,6 +2239,14 @@ export type YouTubeSettings = {
     categoryId?: string;
     madeForKids?: boolean;
     notifySubscribers?: boolean;
+    /**
+     * Public URL of a custom thumbnail: a JPEG or PNG image up to 50 MB, 1280x720 recommended. The YouTube channel must be phone-verified. If YouTube refuses the thumbnail, the video still publishes and the target carries a `warning`. Also accepted as `thumbnail_url`.
+     */
+    thumbnailUrl?: string;
+    /**
+     * Discloses that the video contains realistic altered or AI-generated content, which adds YouTube's altered or synthetic content label. Also accepted as `contains_synthetic_media`, `isAiGenerated`, `is_ai_generated`, `aiGenerated`, `isAigc`, and `is_aigc`.
+     */
+    containsSyntheticMedia?: boolean;
 };
 
 export type PinterestSettings = {
@@ -2337,6 +2345,10 @@ export type ApiPostPlatformResult = {
     platformPostIds?: Array<string>;
     platformPostUrl?: string;
     error?: string;
+    /**
+     * Something that went wrong without stopping this target from publishing, for example YouTube refusing a custom thumbnail. Present only when there is one.
+     */
+    warning?: string;
     /**
      * The platform's own error envelope for this failure, present only when the platform returned one (today: Instagram, Facebook, and Threads). Fields the platform did not send are absent. When PostZen stops retrying (`error` begins with "Publishing failed after too many attempts"), this is the last attempt's envelope.
      */

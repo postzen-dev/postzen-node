@@ -363,7 +363,7 @@ export const uploadMediaDirect = <ThrowOnError extends boolean = false>(options:
  * | `is_draft`, `publish_now`, `use_queue` | Mutually exclusive boolean mode flags. With none set, the row is scheduled. |
  * | `title`, `tags`, `hashtags`, `mentions`, `visibility` | General title, comma-separated tags, appended hashtags/mentions, and YouTube visibility. |
  * | `custom_content_<platform>` | Platform-specific content override; `custom_content_twitter` targets X. |
- * | `youtube_title`, `youtube_description` | YouTube title and description override. |
+ * | `youtube_title`, `youtube_description`, `youtube_thumbnail_url`, `youtube_ai_generated` | YouTube title, description override, custom thumbnail, and AI label. |
  * | `facebook_first_comment`, `linkedin_first_comment` | First comments. |
  * | `instagram_content_type`, `instagram_collaborators`, `instagram_first_comment`, `instagram_ai_generated` | Instagram post type, collaborators, first comment, and AI-generated label. |
  * | `tiktok_privacy`, `tiktok_allow_comments`, `tiktok_allow_duet`, `tiktok_allow_stitch`, `tiktok_brand_partner`, `tiktok_organic_brand`, `tiktok_ai_generated`, `tiktok_draft`, `tiktok_description` | TikTok publishing options. |
