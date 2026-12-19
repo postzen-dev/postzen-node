@@ -1557,7 +1557,7 @@ export const redeliverWebhookDelivery = <ThrowOnError extends boolean = false>(o
 
 /**
  * Get Google Business Performance
- * Requires the configured Google project owner. Use a PostZen account ID for the connected location.
+ * Use a PostZen account ID for a connected Google Business Profile location within your API key’s scope.
  */
 export const getGoogleBusinessPerformance = <ThrowOnError extends boolean = false>(options: Options<GetGoogleBusinessPerformanceData, ThrowOnError>) => {
     return (options.client ?? _heyApiClient).get<GetGoogleBusinessPerformanceResponses, unknown, ThrowOnError>({
@@ -1574,7 +1574,7 @@ export const getGoogleBusinessPerformance = <ThrowOnError extends boolean = fals
 
 /**
  * Get Google Business Search Keywords
- * Requires the configured Google project owner. Use a PostZen account ID for the connected location.
+ * Use a PostZen account ID for a connected Google Business Profile location within your API key’s scope.
  */
 export const getGoogleBusinessSearchKeywords = <ThrowOnError extends boolean = false>(options: Options<GetGoogleBusinessSearchKeywordsData, ThrowOnError>) => {
     return (options.client ?? _heyApiClient).get<GetGoogleBusinessSearchKeywordsResponses, unknown, ThrowOnError>({
@@ -1591,7 +1591,7 @@ export const getGoogleBusinessSearchKeywords = <ThrowOnError extends boolean = f
 
 /**
  * List Google Business Locations
- * Requires the configured Google project owner. Use a PostZen account ID for the connected location.
+ * List locations available for selection after Google consent using the pending data token.
  */
 export const listGoogleBusinessLocations = <ThrowOnError extends boolean = false>(options: Options<ListGoogleBusinessLocationsData, ThrowOnError>) => {
     return (options.client ?? _heyApiClient).get<ListGoogleBusinessLocationsResponses, unknown, ThrowOnError>({
@@ -1608,7 +1608,7 @@ export const listGoogleBusinessLocations = <ThrowOnError extends boolean = false
 
 /**
  * Select Google Business Location
- * Requires the configured Google project owner. Use a PostZen account ID for the connected location. Confirm changes with the business owner before submitting.
+ * Connect the locations selected by the user after Google consent. The pending data token can only be used once.
  */
 export const selectGoogleBusinessLocation = <ThrowOnError extends boolean = false>(options: Options<SelectGoogleBusinessLocationData, ThrowOnError>) => {
     return (options.client ?? _heyApiClient).post<SelectGoogleBusinessLocationResponses, unknown, ThrowOnError>({
@@ -1629,7 +1629,7 @@ export const selectGoogleBusinessLocation = <ThrowOnError extends boolean = fals
 
 /**
  * Get Google Business Reviews
- * Requires the configured Google project owner. Use a PostZen account ID for the connected location.
+ * Use a PostZen account ID for a connected Google Business Profile location within your API key’s scope.
  */
 export const getGoogleBusinessReviews = <ThrowOnError extends boolean = false>(options: Options<GetGoogleBusinessReviewsData, ThrowOnError>) => {
     return (options.client ?? _heyApiClient).get<GetGoogleBusinessReviewsResponses, unknown, ThrowOnError>({
@@ -1646,7 +1646,7 @@ export const getGoogleBusinessReviews = <ThrowOnError extends boolean = false>(o
 
 /**
  * Get Google Business Verifications
- * Requires the configured Google project owner. Use a PostZen account ID for the connected location.
+ * Use a PostZen account ID for a connected Google Business Profile location within your API key’s scope.
  */
 export const getGoogleBusinessVerifications = <ThrowOnError extends boolean = false>(options: Options<GetGoogleBusinessVerificationsData, ThrowOnError>) => {
     return (options.client ?? _heyApiClient).get<GetGoogleBusinessVerificationsResponses, unknown, ThrowOnError>({
@@ -1663,7 +1663,7 @@ export const getGoogleBusinessVerifications = <ThrowOnError extends boolean = fa
 
 /**
  * Start Google Business Verification
- * Requires the configured Google project owner. Use a PostZen account ID for the connected location. Confirm changes with the business owner before submitting.
+ * Use a PostZen account ID for a connected Google Business Profile location within your API key’s scope. Confirm changes with the business owner before submitting.
  */
 export const startGoogleBusinessVerification = <ThrowOnError extends boolean = false>(options: Options<StartGoogleBusinessVerificationData, ThrowOnError>) => {
     return (options.client ?? _heyApiClient).post<StartGoogleBusinessVerificationResponses, unknown, ThrowOnError>({
@@ -1684,7 +1684,7 @@ export const startGoogleBusinessVerification = <ThrowOnError extends boolean = f
 
 /**
  * Fetch Google Business Verification Options
- * Requires the configured Google project owner. Use a PostZen account ID for the connected location. Confirm changes with the business owner before submitting.
+ * Use a PostZen account ID for a connected Google Business Profile location within your API key’s scope. Confirm changes with the business owner before submitting.
  */
 export const fetchGoogleBusinessVerificationOptions = <ThrowOnError extends boolean = false>(options: Options<FetchGoogleBusinessVerificationOptionsData, ThrowOnError>) => {
     return (options.client ?? _heyApiClient).post<FetchGoogleBusinessVerificationOptionsResponses, unknown, ThrowOnError>({
@@ -1705,7 +1705,7 @@ export const fetchGoogleBusinessVerificationOptions = <ThrowOnError extends bool
 
 /**
  * Complete Google Business Verification
- * Requires the configured Google project owner. Use a PostZen account ID for the connected location. Confirm changes with the business owner before submitting.
+ * Use a PostZen account ID for a connected Google Business Profile location within your API key’s scope. Confirm changes with the business owner before submitting.
  */
 export const completeGoogleBusinessVerification = <ThrowOnError extends boolean = false>(options: Options<CompleteGoogleBusinessVerificationData, ThrowOnError>) => {
     return (options.client ?? _heyApiClient).post<CompleteGoogleBusinessVerificationResponses, unknown, ThrowOnError>({
@@ -1726,7 +1726,7 @@ export const completeGoogleBusinessVerification = <ThrowOnError extends boolean 
 
 /**
  * Get Google Business Food Menus
- * Requires the configured Google project owner. Use a PostZen account ID for the connected location.
+ * Use a PostZen account ID for a connected Google Business Profile location within your API key’s scope.
  */
 export const getGoogleBusinessFoodMenus = <ThrowOnError extends boolean = false>(options: Options<GetGoogleBusinessFoodMenusData, ThrowOnError>) => {
     return (options.client ?? _heyApiClient).get<GetGoogleBusinessFoodMenusResponses, unknown, ThrowOnError>({
@@ -1743,7 +1743,7 @@ export const getGoogleBusinessFoodMenus = <ThrowOnError extends boolean = false>
 
 /**
  * Update Google Business Food Menus
- * Requires the configured Google project owner. Use a PostZen account ID for the connected location. Confirm changes with the business owner before submitting.
+ * Use a PostZen account ID for a connected Google Business Profile location within your API key’s scope. Confirm changes with the business owner before submitting.
  */
 export const updateGoogleBusinessFoodMenus = <ThrowOnError extends boolean = false>(options: Options<UpdateGoogleBusinessFoodMenusData, ThrowOnError>) => {
     return (options.client ?? _heyApiClient).put<UpdateGoogleBusinessFoodMenusResponses, unknown, ThrowOnError>({
@@ -1764,7 +1764,7 @@ export const updateGoogleBusinessFoodMenus = <ThrowOnError extends boolean = fal
 
 /**
  * Get Google Business Location Details
- * Requires the configured Google project owner. Use a PostZen account ID for the connected location.
+ * Use a PostZen account ID for a connected Google Business Profile location within your API key’s scope.
  */
 export const getGoogleBusinessLocationDetails = <ThrowOnError extends boolean = false>(options: Options<GetGoogleBusinessLocationDetailsData, ThrowOnError>) => {
     return (options.client ?? _heyApiClient).get<GetGoogleBusinessLocationDetailsResponses, unknown, ThrowOnError>({
@@ -1781,7 +1781,7 @@ export const getGoogleBusinessLocationDetails = <ThrowOnError extends boolean = 
 
 /**
  * Update Google Business Location Details
- * Requires the configured Google project owner. Use a PostZen account ID for the connected location. Confirm changes with the business owner before submitting.
+ * Use a PostZen account ID for a connected Google Business Profile location within your API key’s scope. Confirm changes with the business owner before submitting.
  */
 export const updateGoogleBusinessLocationDetails = <ThrowOnError extends boolean = false>(options: Options<UpdateGoogleBusinessLocationDetailsData, ThrowOnError>) => {
     return (options.client ?? _heyApiClient).put<UpdateGoogleBusinessLocationDetailsResponses, unknown, ThrowOnError>({
@@ -1802,7 +1802,7 @@ export const updateGoogleBusinessLocationDetails = <ThrowOnError extends boolean
 
 /**
  * Delete Google Business Media
- * Requires the configured Google project owner. Use a PostZen account ID for the connected location. Confirm changes with the business owner before submitting.
+ * Use a PostZen account ID for a connected Google Business Profile location within your API key’s scope. Confirm changes with the business owner before submitting.
  */
 export const deleteGoogleBusinessMedia = <ThrowOnError extends boolean = false>(options: Options<DeleteGoogleBusinessMediaData, ThrowOnError>) => {
     return (options.client ?? _heyApiClient).delete<DeleteGoogleBusinessMediaResponses, unknown, ThrowOnError>({
@@ -1819,7 +1819,7 @@ export const deleteGoogleBusinessMedia = <ThrowOnError extends boolean = false>(
 
 /**
  * List Google Business Media
- * Requires the configured Google project owner. Use a PostZen account ID for the connected location.
+ * Use a PostZen account ID for a connected Google Business Profile location within your API key’s scope.
  */
 export const listGoogleBusinessMedia = <ThrowOnError extends boolean = false>(options: Options<ListGoogleBusinessMediaData, ThrowOnError>) => {
     return (options.client ?? _heyApiClient).get<ListGoogleBusinessMediaResponses, unknown, ThrowOnError>({
@@ -1836,7 +1836,7 @@ export const listGoogleBusinessMedia = <ThrowOnError extends boolean = false>(op
 
 /**
  * Create Google Business Media
- * Requires the configured Google project owner. Use a PostZen account ID for the connected location. Confirm changes with the business owner before submitting.
+ * Use a PostZen account ID for a connected Google Business Profile location within your API key’s scope. Confirm changes with the business owner before submitting.
  */
 export const createGoogleBusinessMedia = <ThrowOnError extends boolean = false>(options: Options<CreateGoogleBusinessMediaData, ThrowOnError>) => {
     return (options.client ?? _heyApiClient).post<CreateGoogleBusinessMediaResponses, unknown, ThrowOnError>({
@@ -1857,7 +1857,7 @@ export const createGoogleBusinessMedia = <ThrowOnError extends boolean = false>(
 
 /**
  * Get Google Business Profile Attribute Metadata
- * Requires the configured Google project owner. Use a PostZen account ID for the connected location.
+ * Use a PostZen account ID for a connected Google Business Profile location within your API key’s scope.
  */
 export const getGmbAttributeMetadata = <ThrowOnError extends boolean = false>(options: Options<GetGmbAttributeMetadataData, ThrowOnError>) => {
     return (options.client ?? _heyApiClient).get<GetGmbAttributeMetadataResponses, unknown, ThrowOnError>({
@@ -1874,7 +1874,7 @@ export const getGmbAttributeMetadata = <ThrowOnError extends boolean = false>(op
 
 /**
  * List Google Business Categories
- * Requires the configured Google project owner. Use a PostZen account ID for the connected location.
+ * Use a PostZen account ID for a connected Google Business Profile location within your API key’s scope.
  */
 export const listGoogleBusinessCategories = <ThrowOnError extends boolean = false>(options: Options<ListGoogleBusinessCategoriesData, ThrowOnError>) => {
     return (options.client ?? _heyApiClient).get<ListGoogleBusinessCategoriesResponses, unknown, ThrowOnError>({
@@ -1891,7 +1891,7 @@ export const listGoogleBusinessCategories = <ThrowOnError extends boolean = fals
 
 /**
  * Get Google Business Attributes
- * Requires the configured Google project owner. Use a PostZen account ID for the connected location.
+ * Use a PostZen account ID for a connected Google Business Profile location within your API key’s scope.
  */
 export const getGoogleBusinessAttributes = <ThrowOnError extends boolean = false>(options: Options<GetGoogleBusinessAttributesData, ThrowOnError>) => {
     return (options.client ?? _heyApiClient).get<GetGoogleBusinessAttributesResponses, unknown, ThrowOnError>({
@@ -1908,7 +1908,7 @@ export const getGoogleBusinessAttributes = <ThrowOnError extends boolean = false
 
 /**
  * Update Google Business Attributes
- * Requires the configured Google project owner. Use a PostZen account ID for the connected location. Confirm changes with the business owner before submitting.
+ * Use a PostZen account ID for a connected Google Business Profile location within your API key’s scope. Confirm changes with the business owner before submitting.
  */
 export const updateGoogleBusinessAttributes = <ThrowOnError extends boolean = false>(options: Options<UpdateGoogleBusinessAttributesData, ThrowOnError>) => {
     return (options.client ?? _heyApiClient).put<UpdateGoogleBusinessAttributesResponses, unknown, ThrowOnError>({
@@ -1929,7 +1929,7 @@ export const updateGoogleBusinessAttributes = <ThrowOnError extends boolean = fa
 
 /**
  * Delete Google Business Place Action
- * Requires the configured Google project owner. Use a PostZen account ID for the connected location. Confirm changes with the business owner before submitting.
+ * Use a PostZen account ID for a connected Google Business Profile location within your API key’s scope. Confirm changes with the business owner before submitting.
  */
 export const deleteGoogleBusinessPlaceAction = <ThrowOnError extends boolean = false>(options: Options<DeleteGoogleBusinessPlaceActionData, ThrowOnError>) => {
     return (options.client ?? _heyApiClient).delete<DeleteGoogleBusinessPlaceActionResponses, unknown, ThrowOnError>({
@@ -1946,7 +1946,7 @@ export const deleteGoogleBusinessPlaceAction = <ThrowOnError extends boolean = f
 
 /**
  * List Google Business Place Actions
- * Requires the configured Google project owner. Use a PostZen account ID for the connected location.
+ * Use a PostZen account ID for a connected Google Business Profile location within your API key’s scope.
  */
 export const listGoogleBusinessPlaceActions = <ThrowOnError extends boolean = false>(options: Options<ListGoogleBusinessPlaceActionsData, ThrowOnError>) => {
     return (options.client ?? _heyApiClient).get<ListGoogleBusinessPlaceActionsResponses, unknown, ThrowOnError>({
@@ -1963,7 +1963,7 @@ export const listGoogleBusinessPlaceActions = <ThrowOnError extends boolean = fa
 
 /**
  * Update Google Business Place Action
- * Requires the configured Google project owner. Use a PostZen account ID for the connected location. Confirm changes with the business owner before submitting.
+ * Use a PostZen account ID for a connected Google Business Profile location within your API key’s scope. Confirm changes with the business owner before submitting.
  */
 export const updateGoogleBusinessPlaceAction = <ThrowOnError extends boolean = false>(options: Options<UpdateGoogleBusinessPlaceActionData, ThrowOnError>) => {
     return (options.client ?? _heyApiClient).patch<UpdateGoogleBusinessPlaceActionResponses, unknown, ThrowOnError>({
@@ -1984,7 +1984,7 @@ export const updateGoogleBusinessPlaceAction = <ThrowOnError extends boolean = f
 
 /**
  * Create Google Business Place Action
- * Requires the configured Google project owner. Use a PostZen account ID for the connected location. Confirm changes with the business owner before submitting.
+ * Use a PostZen account ID for a connected Google Business Profile location within your API key’s scope. Confirm changes with the business owner before submitting.
  */
 export const createGoogleBusinessPlaceAction = <ThrowOnError extends boolean = false>(options: Options<CreateGoogleBusinessPlaceActionData, ThrowOnError>) => {
     return (options.client ?? _heyApiClient).post<CreateGoogleBusinessPlaceActionResponses, unknown, ThrowOnError>({
@@ -2005,7 +2005,7 @@ export const createGoogleBusinessPlaceAction = <ThrowOnError extends boolean = f
 
 /**
  * Get Google Business Services
- * Requires the configured Google project owner. Use a PostZen account ID for the connected location.
+ * Use a PostZen account ID for a connected Google Business Profile location within your API key’s scope.
  */
 export const getGoogleBusinessServices = <ThrowOnError extends boolean = false>(options: Options<GetGoogleBusinessServicesData, ThrowOnError>) => {
     return (options.client ?? _heyApiClient).get<GetGoogleBusinessServicesResponses, unknown, ThrowOnError>({
@@ -2022,7 +2022,7 @@ export const getGoogleBusinessServices = <ThrowOnError extends boolean = false>(
 
 /**
  * Update Google Business Services
- * Requires the configured Google project owner. Use a PostZen account ID for the connected location. Confirm changes with the business owner before submitting.
+ * Use a PostZen account ID for a connected Google Business Profile location within your API key’s scope. Confirm changes with the business owner before submitting.
  */
 export const updateGoogleBusinessServices = <ThrowOnError extends boolean = false>(options: Options<UpdateGoogleBusinessServicesData, ThrowOnError>) => {
     return (options.client ?? _heyApiClient).put<UpdateGoogleBusinessServicesResponses, unknown, ThrowOnError>({
@@ -2043,7 +2043,7 @@ export const updateGoogleBusinessServices = <ThrowOnError extends boolean = fals
 
 /**
  * Batch Get Google Business Reviews
- * Requires the configured Google project owner. Use a PostZen account ID for the connected location. Confirm changes with the business owner before submitting.
+ * Use a PostZen account ID for a connected Google Business Profile location within your API key’s scope. Confirm changes with the business owner before submitting.
  */
 export const batchGetGoogleBusinessReviews = <ThrowOnError extends boolean = false>(options: Options<BatchGetGoogleBusinessReviewsData, ThrowOnError>) => {
     return (options.client ?? _heyApiClient).post<BatchGetGoogleBusinessReviewsResponses, unknown, ThrowOnError>({
@@ -2064,7 +2064,7 @@ export const batchGetGoogleBusinessReviews = <ThrowOnError extends boolean = fal
 
 /**
  * Get Google Business Review
- * Requires the configured Google project owner. Use a PostZen account ID for the connected location.
+ * Use a PostZen account ID for a connected Google Business Profile location within your API key’s scope.
  */
 export const getGoogleBusinessReview = <ThrowOnError extends boolean = false>(options: Options<GetGoogleBusinessReviewData, ThrowOnError>) => {
     return (options.client ?? _heyApiClient).get<GetGoogleBusinessReviewResponses, unknown, ThrowOnError>({
@@ -2081,7 +2081,7 @@ export const getGoogleBusinessReview = <ThrowOnError extends boolean = false>(op
 
 /**
  * Delete Google Business Review Reply
- * Requires the configured Google project owner. Use a PostZen account ID for the connected location. Confirm changes with the business owner before submitting.
+ * Use a PostZen account ID for a connected Google Business Profile location within your API key’s scope. Confirm changes with the business owner before submitting.
  */
 export const deleteGoogleBusinessReviewReply = <ThrowOnError extends boolean = false>(options: Options<DeleteGoogleBusinessReviewReplyData, ThrowOnError>) => {
     return (options.client ?? _heyApiClient).delete<DeleteGoogleBusinessReviewReplyResponses, unknown, ThrowOnError>({
@@ -2098,7 +2098,7 @@ export const deleteGoogleBusinessReviewReply = <ThrowOnError extends boolean = f
 
 /**
  * Reply To Google Business Review
- * Requires the configured Google project owner. Use a PostZen account ID for the connected location. Confirm changes with the business owner before submitting.
+ * Use a PostZen account ID for a connected Google Business Profile location within your API key’s scope. Confirm changes with the business owner before submitting.
  */
 export const replyToGoogleBusinessReview = <ThrowOnError extends boolean = false>(options: Options<ReplyToGoogleBusinessReviewData, ThrowOnError>) => {
     return (options.client ?? _heyApiClient).post<ReplyToGoogleBusinessReviewResponses, unknown, ThrowOnError>({
@@ -2119,7 +2119,7 @@ export const replyToGoogleBusinessReview = <ThrowOnError extends boolean = false
 
 /**
  * Get Pending OAuth Data
- * Requires the configured Google project owner. Use a PostZen account ID for the connected location.
+ * Use the short-lived token returned after Google consent to load the pending location selection.
  */
 export const getPendingOAuthData = <ThrowOnError extends boolean = false>(options: Options<GetPendingOAuthDataData, ThrowOnError>) => {
     return (options.client ?? _heyApiClient).get<GetPendingOAuthDataResponses, unknown, ThrowOnError>({
@@ -2136,7 +2136,7 @@ export const getPendingOAuthData = <ThrowOnError extends boolean = false>(option
 
 /**
  * Get Google Business Profile Locations
- * Requires the configured Google project owner. Use a PostZen account ID for the connected location.
+ * Use a PostZen account ID for a connected Google Business Profile location within your API key’s scope. Requires an API key with access to all profiles.
  */
 export const getGmbLocations = <ThrowOnError extends boolean = false>(options: Options<GetGmbLocationsData, ThrowOnError>) => {
     return (options.client ?? _heyApiClient).get<GetGmbLocationsResponses, unknown, ThrowOnError>({
@@ -2153,7 +2153,7 @@ export const getGmbLocations = <ThrowOnError extends boolean = false>(options: O
 
 /**
  * Create Google Business Location
- * Requires the configured Google project owner. Use a PostZen account ID for the connected location. Confirm changes with the business owner before submitting.
+ * Use a PostZen account ID for a connected Google Business Profile location within your API key’s scope. Confirm changes with the business owner before submitting. Requires an API key with access to all profiles.
  */
 export const createGoogleBusinessLocation = <ThrowOnError extends boolean = false>(options: Options<CreateGoogleBusinessLocationData, ThrowOnError>) => {
     return (options.client ?? _heyApiClient).post<CreateGoogleBusinessLocationResponses, unknown, ThrowOnError>({
@@ -2174,7 +2174,7 @@ export const createGoogleBusinessLocation = <ThrowOnError extends boolean = fals
 
 /**
  * Update Google Business Profile Location
- * Requires the configured Google project owner. Use a PostZen account ID for the connected location. Confirm changes with the business owner before submitting.
+ * Use a PostZen account ID for a connected Google Business Profile location within your API key’s scope. Confirm changes with the business owner before submitting. Requires an API key with access to all profiles.
  */
 export const updateGmbLocation = <ThrowOnError extends boolean = false>(options: Options<UpdateGmbLocationData, ThrowOnError>) => {
     return (options.client ?? _heyApiClient).put<UpdateGmbLocationResponses, unknown, ThrowOnError>({
@@ -2195,7 +2195,7 @@ export const updateGmbLocation = <ThrowOnError extends boolean = false>(options:
 
 /**
  * Search Google Business Locations
- * Requires the configured Google project owner. Use a PostZen account ID for the connected location. Confirm changes with the business owner before submitting.
+ * Use a PostZen account ID for a connected Google Business Profile location within your API key’s scope. Confirm changes with the business owner before submitting.
  */
 export const searchGoogleBusinessLocations = <ThrowOnError extends boolean = false>(options: Options<SearchGoogleBusinessLocationsData, ThrowOnError>) => {
     return (options.client ?? _heyApiClient).post<SearchGoogleBusinessLocationsResponses, unknown, ThrowOnError>({
@@ -2216,7 +2216,7 @@ export const searchGoogleBusinessLocations = <ThrowOnError extends boolean = fal
 
 /**
  * Assign Google Business Location
- * Requires the configured Google project owner. Use a PostZen account ID for the connected location. Confirm changes with the business owner before submitting.
+ * Use a PostZen account ID for a connected Google Business Profile location within your API key’s scope. Confirm changes with the business owner before submitting. Requires an API key with access to all profiles.
  */
 export const assignGoogleBusinessLocation = <ThrowOnError extends boolean = false>(options: Options<AssignGoogleBusinessLocationData, ThrowOnError>) => {
     return (options.client ?? _heyApiClient).post<AssignGoogleBusinessLocationResponses, unknown, ThrowOnError>({
@@ -2237,7 +2237,7 @@ export const assignGoogleBusinessLocation = <ThrowOnError extends boolean = fals
 
 /**
  * List Inbox Reviews
- * Requires the configured Google project owner. Use a PostZen account ID for the connected location.
+ * List reviews for connected Google Business Profile locations accessible to your API key.
  */
 export const listInboxReviews = <ThrowOnError extends boolean = false>(options?: Options<ListInboxReviewsData, ThrowOnError>) => {
     return (options?.client ?? _heyApiClient).get<ListInboxReviewsResponses, unknown, ThrowOnError>({
@@ -2254,7 +2254,7 @@ export const listInboxReviews = <ThrowOnError extends boolean = false>(options?:
 
 /**
  * Delete Inbox Review Reply
- * Requires the configured Google project owner. Use a PostZen account ID for the connected location. Confirm changes with the business owner before submitting.
+ * Use a PostZen account ID for a connected Google Business Profile location within your API key’s scope. Confirm changes with the business owner before submitting.
  */
 export const deleteInboxReviewReply = <ThrowOnError extends boolean = false>(options: Options<DeleteInboxReviewReplyData, ThrowOnError>) => {
     return (options.client ?? _heyApiClient).delete<DeleteInboxReviewReplyResponses, unknown, ThrowOnError>({
@@ -2275,7 +2275,7 @@ export const deleteInboxReviewReply = <ThrowOnError extends boolean = false>(opt
 
 /**
  * Reply To Inbox Review
- * Requires the configured Google project owner. Use a PostZen account ID for the connected location. Confirm changes with the business owner before submitting.
+ * Use a PostZen account ID for a connected Google Business Profile location within your API key’s scope. Confirm changes with the business owner before submitting.
  */
 export const replyToInboxReview = <ThrowOnError extends boolean = false>(options: Options<ReplyToInboxReviewData, ThrowOnError>) => {
     return (options.client ?? _heyApiClient).post<ReplyToInboxReviewResponses, unknown, ThrowOnError>({
