@@ -4292,6 +4292,62 @@ export type UsageResponse = {
     firstMonthOffer?: FirstMonthOffer;
 };
 
+export type GoogleBusinessLocalPost = {
+    /**
+     * Google resource name. Its last segment is the postId for getting, updating or deleting this post.
+     */
+    name?: string;
+    languageCode?: string;
+    summary?: string;
+    callToAction?: {
+        actionType?: string;
+        url?: string;
+    };
+    createTime?: string;
+    updateTime?: string;
+    event?: {
+        title: string;
+        schedule: {
+            startDate: {
+                year: number;
+                month: number;
+                day: number;
+            };
+            startTime?: {
+                hours?: number;
+                minutes?: number;
+            };
+            endDate: {
+                year: number;
+                month: number;
+                day: number;
+            };
+            endTime?: {
+                hours?: number;
+                minutes?: number;
+            };
+        };
+    };
+    /**
+     * Google publication status. PROCESSING means Google accepted the post for review. LIVE confirms publication and REJECTED indicates rejection.
+     */
+    state?: string;
+    searchUrl?: string;
+    media?: Array<{
+        name?: string;
+        mediaFormat?: string;
+        googleUrl?: string;
+        thumbnailUrl?: string;
+        sourceUrl?: string;
+    }>;
+    topicType?: string;
+    offer?: {
+        redeemOnlineUrl?: string;
+        termsConditions?: string;
+        couponCode?: string;
+    };
+};
+
 /**
  * Google Business Profile local post. Use one connected location per target. EVENT and OFFER need an event title and schedule. CALL takes no URL.
  */
@@ -10726,7 +10782,11 @@ export type ListGoogleBusinessPostsResponses = {
      * Local post result
      */
     200: {
-        [key: string]: unknown;
+        accountId?: string;
+        locationId?: string;
+        platform?: string;
+        localPosts?: Array<GoogleBusinessLocalPost>;
+        nextPageToken?: string;
     };
 };
 
@@ -10736,6 +10796,9 @@ export type DeleteGoogleBusinessPostData = {
     body?: never;
     path: {
         accountId: string;
+        /**
+         * Use the final segment of the Google local post resource name.
+         */
         postId: string;
     };
     query?: never;
@@ -10747,7 +10810,10 @@ export type DeleteGoogleBusinessPostResponses = {
      * Local post result
      */
     200: {
-        [key: string]: unknown;
+        accountId?: string;
+        locationId?: string;
+        platform?: string;
+        deleted?: boolean;
     };
 };
 
@@ -10757,6 +10823,9 @@ export type GetGoogleBusinessPostData = {
     body?: never;
     path: {
         accountId: string;
+        /**
+         * Use the final segment of the Google local post resource name.
+         */
         postId: string;
     };
     query?: never;
@@ -10768,8 +10837,10 @@ export type GetGoogleBusinessPostResponses = {
      * Local post result
      */
     200: {
-        [key: string]: unknown;
-    };
+        accountId?: string;
+        locationId?: string;
+        platform?: string;
+    } & GoogleBusinessLocalPost;
 };
 
 export type GetGoogleBusinessPostResponse = GetGoogleBusinessPostResponses[keyof GetGoogleBusinessPostResponses];
@@ -10818,6 +10889,9 @@ export type UpdateGoogleBusinessPostData = {
     };
     path: {
         accountId: string;
+        /**
+         * Use the final segment of the Google local post resource name.
+         */
         postId: string;
     };
     query?: never;
@@ -10829,8 +10903,10 @@ export type UpdateGoogleBusinessPostResponses = {
      * Local post result
      */
     200: {
-        [key: string]: unknown;
-    };
+        accountId?: string;
+        locationId?: string;
+        platform?: string;
+    } & GoogleBusinessLocalPost;
 };
 
 export type UpdateGoogleBusinessPostResponse = UpdateGoogleBusinessPostResponses[keyof UpdateGoogleBusinessPostResponses];
