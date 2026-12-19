@@ -602,7 +602,7 @@ export type AnalyticsErrorResponse = ErrorResponse & {
  */
 export type AnalyticsDate = string;
 
-export type AnalyticsPlatform = 'x' | 'instagram' | 'tiktok' | 'linkedin' | 'facebook' | 'youtube' | 'threads' | 'pinterest' | 'bluesky' | 'telegram';
+export type AnalyticsPlatform = 'x' | 'instagram' | 'tiktok' | 'linkedin' | 'facebook' | 'youtube' | 'threads' | 'pinterest' | 'bluesky' | 'telegram' | 'googlebusiness';
 
 export type AnalyticsSource = 'all' | 'postzen' | 'external';
 
@@ -881,9 +881,9 @@ export type MessageResponse = {
     message: string;
 };
 
-export type PublicPlatformInput = 'twitter' | 'x' | 'instagram' | 'tiktok' | 'linkedin' | 'facebook' | 'youtube' | 'threads' | 'pinterest' | 'bluesky' | 'telegram';
+export type PublicPlatformInput = 'twitter' | 'x' | 'instagram' | 'tiktok' | 'linkedin' | 'facebook' | 'youtube' | 'threads' | 'pinterest' | 'bluesky' | 'telegram' | 'googlebusiness';
 
-export type PublicPlatformOutput = 'twitter' | 'instagram' | 'tiktok' | 'linkedin' | 'facebook' | 'youtube' | 'threads' | 'pinterest' | 'bluesky' | 'telegram';
+export type PublicPlatformOutput = 'twitter' | 'instagram' | 'tiktok' | 'linkedin' | 'facebook' | 'youtube' | 'threads' | 'pinterest' | 'bluesky' | 'telegram' | 'googlebusiness';
 
 export type Profile = {
     /**
@@ -971,6 +971,8 @@ export type Account = {
      * TikTok only. `business` when the account is connected through PostZen's TikTok for Business app, which every new TikTok connection uses. Absent for a TikTok account connected earlier and for every other platform. The lane decides video privacy, comments, and insights; see the TikTok platform guide.
      */
     connectionLane?: 'business';
+    selectedLocationId?: string;
+    selectedLocationName?: string;
 };
 
 export type Pagination = {
@@ -2070,7 +2072,7 @@ export type CreatePostTarget = {
 /**
  * Platform-specific publishing options. Unknown keys are ignored.
  */
-export type PostPlatformSettings = InstagramSettings | FacebookSettings | ThreadsSettings | TikTokSettings | LinkedInSettings | XSettings | YouTubeSettings | PinterestSettings | BlueskySettings | TelegramSettings;
+export type PostPlatformSettings = InstagramSettings | FacebookSettings | ThreadsSettings | TikTokSettings | LinkedInSettings | XSettings | YouTubeSettings | PinterestSettings | BlueskySettings | TelegramSettings | GoogleBusinessSettings;
 
 /**
  * Instagram target settings. `postType` selects the format: `feed` and `story` take exactly one media item, `reel` takes exactly one video, and `carousel` takes 2–10 media items (images and videos may be mixed). Captions are limited to 2,200 characters.
@@ -2515,12 +2517,12 @@ export type ApiKeyCreateResponse = {
 /**
  * Webhook event type. See the Webhook Events section for each event's trigger and payload. Receivers should tolerate additional event types in future API versions.
  */
-export type WebhookEvent = 'post.scheduled' | 'post.published' | 'post.partially_failed' | 'post.failed' | 'post.cancelled' | 'post.platform.published' | 'post.platform.failed' | 'post.external.created' | 'account.connected' | 'account.needs_reauth' | 'account.disconnected' | 'analytics.synced' | 'conversation.started' | 'message.received' | 'message.sent' | 'message.edited' | 'reaction.received' | 'comment.received' | 'contact.tag_added' | 'contact.tag_removed' | 'contact.field_changed' | 'contact.email_captured' | 'webhook.test';
+export type WebhookEvent = 'post.scheduled' | 'post.published' | 'post.partially_failed' | 'post.failed' | 'post.cancelled' | 'post.platform.published' | 'post.platform.failed' | 'post.external.created' | 'post.external.updated' | 'post.external.deleted' | 'review.new' | 'review.updated' | 'account.connected' | 'account.needs_reauth' | 'account.disconnected' | 'analytics.synced' | 'conversation.started' | 'message.received' | 'message.sent' | 'message.edited' | 'reaction.received' | 'comment.received' | 'contact.tag_added' | 'contact.tag_removed' | 'contact.field_changed' | 'contact.email_captured' | 'webhook.test';
 
 /**
  * Platform of the account an event refers to. Webhook payloads use `x` for X (Twitter).
  */
-export type WebhookPlatform = 'x' | 'instagram' | 'tiktok' | 'linkedin' | 'facebook' | 'youtube' | 'threads' | 'pinterest' | 'bluesky' | 'telegram';
+export type WebhookPlatform = 'x' | 'instagram' | 'tiktok' | 'linkedin' | 'facebook' | 'youtube' | 'threads' | 'pinterest' | 'bluesky' | 'telegram' | 'googlebusiness';
 
 /**
  * Status of one platform target when the event was created.
@@ -3843,7 +3845,7 @@ export type ContactListItem = Contact & {
     /**
      * Primary (oldest by createdAt) channel: PostZen platform. Always resolved from the connected account. Null when no channel exists.
      */
-    platform: 'x' | 'instagram' | 'tiktok' | 'linkedin' | 'facebook' | 'youtube' | 'threads' | 'pinterest' | 'bluesky' | 'telegram';
+    platform: 'x' | 'instagram' | 'tiktok' | 'linkedin' | 'facebook' | 'youtube' | 'threads' | 'pinterest' | 'bluesky' | 'telegram' | 'googlebusiness';
     /**
      * Primary (oldest by createdAt) channel: Platform identity (IGSID, PSID, or handle), trimmed, 1–200 characters. Unique per connected account. Null when no channel exists.
      */
@@ -3877,7 +3879,7 @@ export type ContactChannel = {
     /**
      * PostZen platform. Always resolved from the connected account.
      */
-    platform: 'x' | 'instagram' | 'tiktok' | 'linkedin' | 'facebook' | 'youtube' | 'threads' | 'pinterest' | 'bluesky' | 'telegram';
+    platform: 'x' | 'instagram' | 'tiktok' | 'linkedin' | 'facebook' | 'youtube' | 'threads' | 'pinterest' | 'bluesky' | 'telegram' | 'googlebusiness';
     /**
      * Platform identity (IGSID, PSID, or handle), trimmed, 1–200 characters. Unique per connected account.
      */
@@ -3963,7 +3965,7 @@ export type ContactCreateRequest = {
     /**
      * Optional assertion of the account platform. Must equal account.platform; requires accountId and platformIdentifier.
      */
-    platform?: 'x' | 'instagram' | 'tiktok' | 'linkedin' | 'facebook' | 'youtube' | 'threads' | 'pinterest' | 'bluesky' | 'telegram';
+    platform?: 'x' | 'instagram' | 'tiktok' | 'linkedin' | 'facebook' | 'youtube' | 'threads' | 'pinterest' | 'bluesky' | 'telegram' | 'googlebusiness';
 };
 
 /**
@@ -4288,6 +4290,47 @@ export type UsageResponse = {
      */
     upgradeUrl: string;
     firstMonthOffer?: FirstMonthOffer;
+};
+
+/**
+ * Google Business Profile local post. Use one connected location per target. EVENT and OFFER need an event title and schedule. CALL takes no URL.
+ */
+export type GoogleBusinessSettings = {
+    locationId?: string;
+    languageCode?: string;
+    topicType?: 'STANDARD' | 'EVENT' | 'OFFER';
+    callToAction?: {
+        type: 'LEARN_MORE' | 'BOOK' | 'ORDER' | 'SHOP' | 'SIGN_UP' | 'CALL';
+        url: string;
+    };
+    event?: {
+        title: string;
+        schedule: {
+            startDate: {
+                year: number;
+                month: number;
+                day: number;
+            };
+            startTime?: {
+                hours?: number;
+                minutes?: number;
+            };
+            endDate: {
+                year: number;
+                month: number;
+                day: number;
+            };
+            endTime?: {
+                hours?: number;
+                minutes?: number;
+            };
+        };
+    };
+    offer?: {
+        redeemOnlineUrl?: string;
+        termsConditions?: string;
+        couponCode?: string;
+    };
 };
 
 export type ListProfilesData = {
@@ -4945,6 +4988,10 @@ export type CreateConnectUrlData = {
          * Custom URL PostZen redirects to after the connection completes.
          */
         redirectUrl?: string;
+        /**
+         * Google Business Profile only. Return a ten-minute pendingDataToken to redirectUrl for location selection.
+         */
+        headless?: boolean;
     };
     url: '/v1/connect/{platform}';
 };
@@ -8158,7 +8205,7 @@ export type ListContactsData = {
         /**
          * PostZen platform. Always resolved from the connected account.
          */
-        platform?: 'x' | 'instagram' | 'tiktok' | 'linkedin' | 'facebook' | 'youtube' | 'threads' | 'pinterest' | 'bluesky' | 'telegram';
+        platform?: 'x' | 'instagram' | 'tiktok' | 'linkedin' | 'facebook' | 'youtube' | 'threads' | 'pinterest' | 'bluesky' | 'telegram' | 'googlebusiness';
         /**
          * Filter by contact subscription state.
          */
@@ -8969,6 +9016,1824 @@ export type RedeliverWebhookDeliveryResponses = {
 };
 
 export type RedeliverWebhookDeliveryResponse = RedeliverWebhookDeliveryResponses[keyof RedeliverWebhookDeliveryResponses];
+
+export type GetGoogleBusinessPerformanceData = {
+    body?: never;
+    path?: never;
+    query: {
+        accountId: string;
+        metrics?: string;
+        fromDate?: string;
+        toDate?: string;
+        startDate?: string;
+        endDate?: string;
+    };
+    url: '/v1/analytics/googlebusiness/performance';
+};
+
+export type GetGoogleBusinessPerformanceResponses = {
+    /**
+     * Google Business Profile result
+     */
+    200: {
+        accountId?: string;
+        platform?: string;
+        dateRange?: {
+            startDate?: string;
+            endDate?: string;
+        };
+        metrics?: {
+            [key: string]: {
+                total?: number;
+                values?: Array<{
+                    date?: string;
+                    value?: number;
+                }>;
+            };
+        };
+        dataDelay?: string;
+    };
+};
+
+export type GetGoogleBusinessPerformanceResponse = GetGoogleBusinessPerformanceResponses[keyof GetGoogleBusinessPerformanceResponses];
+
+export type GetGoogleBusinessSearchKeywordsData = {
+    body?: never;
+    path?: never;
+    query: {
+        accountId: string;
+        startMonth?: string;
+        endMonth?: string;
+        pageToken?: string;
+    };
+    url: '/v1/analytics/googlebusiness/search-keywords';
+};
+
+export type GetGoogleBusinessSearchKeywordsResponses = {
+    /**
+     * Google Business Profile result
+     */
+    200: {
+        accountId?: string;
+        platform?: string;
+        monthRange?: {
+            startMonth?: string;
+            endMonth?: string;
+        };
+        keywords?: Array<{
+            keyword?: string;
+            impressions?: number;
+            impressionsThreshold?: number | null;
+        }>;
+        nextPageToken?: string | null;
+        note?: string;
+    };
+};
+
+export type GetGoogleBusinessSearchKeywordsResponse = GetGoogleBusinessSearchKeywordsResponses[keyof GetGoogleBusinessSearchKeywordsResponses];
+
+export type ListGoogleBusinessLocationsData = {
+    body?: never;
+    path?: never;
+    query: {
+        profileId?: string;
+        pendingDataToken: string;
+        search?: string;
+        filter?: string;
+    };
+    url: '/v1/connect/googlebusiness/locations';
+};
+
+export type ListGoogleBusinessLocationsResponses = {
+    /**
+     * Google Business Profile result
+     */
+    200: {
+        locations?: Array<{
+            id?: string;
+            name?: string;
+            accountId?: string;
+            accountName?: string;
+            address?: string;
+            category?: string;
+            storeCode?: string;
+        }>;
+        hasMore?: boolean;
+    };
+};
+
+export type ListGoogleBusinessLocationsResponse = ListGoogleBusinessLocationsResponses[keyof ListGoogleBusinessLocationsResponses];
+
+export type SelectGoogleBusinessLocationData = {
+    body: {
+        profileId: string;
+        locationId?: string;
+        locations?: Array<{
+            locationId: string;
+            accountId?: string;
+        }>;
+        accountId?: string;
+        googleAccountId?: string;
+        pendingDataToken: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/connect/googlebusiness/select-location';
+};
+
+export type SelectGoogleBusinessLocationResponses = {
+    /**
+     * Google Business Profile result
+     */
+    200: {
+        message?: string;
+        redirect_url?: string;
+        account?: {
+            accountId?: string;
+            platform?: 'googlebusiness';
+            username?: string;
+            displayName?: string;
+            isActive?: boolean;
+            selectedLocationName?: string | null;
+            selectedLocationId?: string | null;
+            needsLocation?: boolean;
+        };
+        accounts?: Array<{
+            [key: string]: unknown;
+        }>;
+        failed?: Array<{
+            id?: string;
+            code?: string;
+            message?: string;
+        }>;
+    };
+};
+
+export type SelectGoogleBusinessLocationResponse = SelectGoogleBusinessLocationResponses[keyof SelectGoogleBusinessLocationResponses];
+
+export type GetGoogleBusinessReviewsData = {
+    body?: never;
+    path: {
+        accountId: string;
+    };
+    query?: {
+        locationId?: string;
+        pageSize?: number;
+        pageToken?: string;
+    };
+    url: '/v1/accounts/{accountId}/gmb-reviews';
+};
+
+export type GetGoogleBusinessReviewsResponses = {
+    /**
+     * Google Business Profile result
+     */
+    200: {
+        accountId?: string;
+        locationId?: string;
+        reviews?: Array<{
+            [key: string]: unknown;
+        }>;
+        averageRating?: number;
+        totalReviewCount?: number;
+        nextPageToken?: string | null;
+        review?: {
+            [key: string]: unknown;
+        };
+    };
+};
+
+export type GetGoogleBusinessReviewsResponse = GetGoogleBusinessReviewsResponses[keyof GetGoogleBusinessReviewsResponses];
+
+export type GetGoogleBusinessVerificationsData = {
+    body?: never;
+    path: {
+        accountId: string;
+    };
+    query?: {
+        locationId?: string;
+    };
+    url: '/v1/accounts/{accountId}/gmb-verifications';
+};
+
+export type GetGoogleBusinessVerificationsResponses = {
+    /**
+     * Google Business Profile result
+     */
+    200: {
+        accountId?: string;
+        locationId?: string;
+        voiceOfMerchantState?: {
+            hasVoiceOfMerchant?: boolean;
+            hasBusinessAuthority?: boolean;
+            verify?: {
+                hasPendingVerification?: boolean;
+            };
+        };
+        verifications?: Array<{
+            name?: string;
+            method?: 'ADDRESS' | 'EMAIL' | 'PHONE_CALL' | 'SMS' | 'AUTO' | 'VETTED_PARTNER';
+            state?: 'PENDING' | 'COMPLETED' | 'FAILED';
+            createTime?: string;
+        }>;
+    };
+};
+
+export type GetGoogleBusinessVerificationsResponse = GetGoogleBusinessVerificationsResponses[keyof GetGoogleBusinessVerificationsResponses];
+
+export type StartGoogleBusinessVerificationData = {
+    body: {
+        method: 'ADDRESS' | 'EMAIL' | 'PHONE_CALL' | 'SMS' | 'AUTO' | 'VETTED_PARTNER';
+        languageCode?: string;
+        phoneNumber?: string;
+        emailAddress?: string;
+        mailerContact?: string;
+        context?: {
+            [key: string]: unknown;
+        };
+    };
+    path: {
+        accountId: string;
+    };
+    query?: {
+        locationId?: string;
+    };
+    url: '/v1/accounts/{accountId}/gmb-verifications';
+};
+
+export type StartGoogleBusinessVerificationResponses = {
+    /**
+     * Google Business Profile result
+     */
+    200: {
+        accountId?: string;
+        locationId?: string;
+        verification?: {
+            name?: string;
+            method?: 'ADDRESS' | 'EMAIL' | 'PHONE_CALL' | 'SMS' | 'AUTO' | 'VETTED_PARTNER';
+            state?: 'PENDING' | 'COMPLETED' | 'FAILED';
+            createTime?: string;
+        };
+    };
+};
+
+export type StartGoogleBusinessVerificationResponse = StartGoogleBusinessVerificationResponses[keyof StartGoogleBusinessVerificationResponses];
+
+export type FetchGoogleBusinessVerificationOptionsData = {
+    body: {
+        languageCode: string;
+        context?: {
+            [key: string]: unknown;
+        };
+    };
+    path: {
+        accountId: string;
+    };
+    query?: {
+        locationId?: string;
+    };
+    url: '/v1/accounts/{accountId}/gmb-verifications/options';
+};
+
+export type FetchGoogleBusinessVerificationOptionsResponses = {
+    /**
+     * Google Business Profile result
+     */
+    200: {
+        accountId?: string;
+        locationId?: string;
+        options?: Array<{
+            verificationMethod?: 'ADDRESS' | 'EMAIL' | 'PHONE_CALL' | 'SMS' | 'AUTO' | 'VETTED_PARTNER';
+            phoneNumber?: string;
+        }>;
+    };
+};
+
+export type FetchGoogleBusinessVerificationOptionsResponse = FetchGoogleBusinessVerificationOptionsResponses[keyof FetchGoogleBusinessVerificationOptionsResponses];
+
+export type CompleteGoogleBusinessVerificationData = {
+    body: {
+        pin: string;
+    };
+    path: {
+        accountId: string;
+        verificationId: string;
+    };
+    query?: {
+        locationId?: string;
+    };
+    url: '/v1/accounts/{accountId}/gmb-verifications/{verificationId}/complete';
+};
+
+export type CompleteGoogleBusinessVerificationResponses = {
+    /**
+     * Google Business Profile result
+     */
+    200: {
+        accountId?: string;
+        locationId?: string;
+        verification?: {
+            name?: string;
+            method?: 'ADDRESS' | 'EMAIL' | 'PHONE_CALL' | 'SMS' | 'AUTO' | 'VETTED_PARTNER';
+            state?: 'PENDING' | 'COMPLETED' | 'FAILED';
+            createTime?: string;
+        };
+    };
+};
+
+export type CompleteGoogleBusinessVerificationResponse = CompleteGoogleBusinessVerificationResponses[keyof CompleteGoogleBusinessVerificationResponses];
+
+export type GetGoogleBusinessFoodMenusData = {
+    body?: never;
+    path: {
+        accountId: string;
+    };
+    query?: {
+        locationId?: string;
+    };
+    url: '/v1/accounts/{accountId}/gmb-food-menus';
+};
+
+export type GetGoogleBusinessFoodMenusResponses = {
+    /**
+     * Google Business Profile result
+     */
+    200: {
+        accountId?: string;
+        locationId?: string;
+        name?: string;
+        menus?: Array<{
+            labels: Array<{
+                displayName: string;
+                description?: string;
+                languageCode?: string;
+            }>;
+            sections?: Array<{
+                labels: Array<{
+                    displayName: {
+                        [key: string]: unknown;
+                    };
+                    description?: {
+                        [key: string]: unknown;
+                    };
+                    languageCode?: {
+                        [key: string]: unknown;
+                    };
+                }>;
+                items?: Array<{
+                    labels: {
+                        [key: string]: unknown;
+                    };
+                    attributes?: {
+                        [key: string]: unknown;
+                    };
+                    options?: {
+                        [key: string]: unknown;
+                    };
+                }>;
+            }>;
+            cuisines?: Array<string>;
+            sourceUrl?: string;
+        }>;
+    };
+};
+
+export type GetGoogleBusinessFoodMenusResponse = GetGoogleBusinessFoodMenusResponses[keyof GetGoogleBusinessFoodMenusResponses];
+
+export type UpdateGoogleBusinessFoodMenusData = {
+    body: {
+        menus: Array<{
+            labels: Array<{
+                displayName: string;
+                description?: string;
+                languageCode?: string;
+            }>;
+            sections?: Array<{
+                labels: Array<{
+                    displayName: {
+                        [key: string]: unknown;
+                    };
+                    description?: {
+                        [key: string]: unknown;
+                    };
+                    languageCode?: {
+                        [key: string]: unknown;
+                    };
+                }>;
+                items?: Array<{
+                    labels: {
+                        [key: string]: unknown;
+                    };
+                    attributes?: {
+                        [key: string]: unknown;
+                    };
+                    options?: {
+                        [key: string]: unknown;
+                    };
+                }>;
+            }>;
+            cuisines?: Array<string>;
+            sourceUrl?: string;
+        }>;
+        updateMask?: string;
+    };
+    path: {
+        accountId: string;
+    };
+    query?: {
+        locationId?: string;
+    };
+    url: '/v1/accounts/{accountId}/gmb-food-menus';
+};
+
+export type UpdateGoogleBusinessFoodMenusResponses = {
+    /**
+     * Google Business Profile result
+     */
+    200: {
+        accountId?: string;
+        locationId?: string;
+        name?: string;
+        menus?: Array<{
+            labels: Array<{
+                displayName: string;
+                description?: string;
+                languageCode?: string;
+            }>;
+            sections?: Array<{
+                labels: Array<{
+                    displayName: {
+                        [key: string]: unknown;
+                    };
+                    description?: {
+                        [key: string]: unknown;
+                    };
+                    languageCode?: {
+                        [key: string]: unknown;
+                    };
+                }>;
+                items?: Array<{
+                    labels: {
+                        [key: string]: unknown;
+                    };
+                    attributes?: {
+                        [key: string]: unknown;
+                    };
+                    options?: {
+                        [key: string]: unknown;
+                    };
+                }>;
+            }>;
+            cuisines?: Array<string>;
+            sourceUrl?: string;
+        }>;
+    };
+};
+
+export type UpdateGoogleBusinessFoodMenusResponse = UpdateGoogleBusinessFoodMenusResponses[keyof UpdateGoogleBusinessFoodMenusResponses];
+
+export type GetGoogleBusinessLocationDetailsData = {
+    body?: never;
+    path: {
+        accountId: string;
+    };
+    query?: {
+        locationId?: string;
+        readMask?: string;
+    };
+    url: '/v1/accounts/{accountId}/gmb-location-details';
+};
+
+export type GetGoogleBusinessLocationDetailsResponses = {
+    /**
+     * Google Business Profile result
+     */
+    200: {
+        accountId?: string;
+        locationId?: string;
+        location?: {
+            name?: string | null;
+            placeId?: string | null;
+            reviewUrl?: string | null;
+            mapsUri?: string | null;
+            isVerified?: boolean;
+        } | null;
+        title?: string;
+        regularHours?: {
+            periods?: Array<{
+                openDay?: 'MONDAY' | 'TUESDAY' | 'WEDNESDAY' | 'THURSDAY' | 'FRIDAY' | 'SATURDAY' | 'SUNDAY';
+                openTime?: string;
+                closeDay?: string;
+                closeTime?: string;
+            }>;
+        };
+        specialHours?: {
+            specialHourPeriods?: Array<{
+                startDate?: {
+                    year?: number;
+                    month?: number;
+                    day?: number;
+                };
+                endDate?: {
+                    year?: number;
+                    month?: number;
+                    day?: number;
+                };
+                openTime?: string;
+                closeTime?: string;
+                closed?: boolean;
+            }>;
+        };
+        profile?: {
+            description?: string;
+        };
+        websiteUri?: string;
+        phoneNumbers?: {
+            primaryPhone?: string;
+            additionalPhones?: Array<string>;
+        };
+        categories?: {
+            primaryCategory?: {
+                name?: string;
+                displayName?: string;
+            };
+            additionalCategories?: Array<{
+                name?: string;
+                displayName?: string;
+            }>;
+        };
+        serviceItems?: Array<{
+            structuredServiceItem?: {
+                serviceTypeId?: string;
+                description?: string;
+            };
+            freeFormServiceItem?: {
+                category?: string;
+                label?: {
+                    displayName?: string;
+                    languageCode?: string;
+                };
+            };
+            price?: {
+                currencyCode?: string;
+                units?: string;
+                nanos?: number;
+            };
+        }>;
+    };
+};
+
+export type GetGoogleBusinessLocationDetailsResponse = GetGoogleBusinessLocationDetailsResponses[keyof GetGoogleBusinessLocationDetailsResponses];
+
+export type UpdateGoogleBusinessLocationDetailsData = {
+    body: {
+        updateMask: string;
+        regularHours?: {
+            periods?: Array<{
+                openDay?: string;
+                openTime?: string;
+                closeDay?: string;
+                closeTime?: string;
+            }>;
+        };
+        specialHours?: {
+            specialHourPeriods?: Array<{
+                startDate?: {
+                    year?: number;
+                    month?: number;
+                    day?: number;
+                };
+                endDate?: {
+                    year?: number;
+                    month?: number;
+                    day?: number;
+                };
+                openTime?: string;
+                closeTime?: string;
+                closed?: boolean;
+            }>;
+        };
+        profile?: {
+            description?: string;
+        };
+        websiteUri?: string;
+        phoneNumbers?: {
+            primaryPhone?: string;
+            additionalPhones?: Array<string>;
+        };
+        categories?: {
+            primaryCategory?: {
+                name?: string;
+            };
+            additionalCategories?: Array<{
+                name?: string;
+            }>;
+        };
+        serviceItems?: Array<{
+            structuredServiceItem?: {
+                serviceTypeId?: string;
+                description?: string;
+            };
+            freeFormServiceItem?: {
+                category?: string;
+                label?: {
+                    displayName?: string;
+                    languageCode?: string;
+                };
+            };
+            price?: {
+                currencyCode?: string;
+                units?: string;
+                nanos?: number;
+            };
+        }>;
+        title?: string;
+        storeCode?: string;
+        labels?: Array<string>;
+        storefrontAddress?: {
+            regionCode?: string;
+            languageCode?: string;
+            postalCode?: string;
+            administrativeArea?: string;
+            locality?: string;
+            addressLines?: Array<string>;
+        };
+        serviceArea?: {
+            businessType?: 'CUSTOMER_LOCATION_ONLY' | 'CUSTOMER_AND_BUSINESS_LOCATION';
+            places?: {
+                placeInfos?: Array<{
+                    placeName?: string;
+                    placeId?: string;
+                }>;
+            };
+            regionCode?: string;
+        };
+        openInfo?: {
+            status?: 'OPEN' | 'CLOSED_PERMANENTLY' | 'CLOSED_TEMPORARILY';
+            openingDate?: {
+                year?: number;
+                month?: number;
+                day?: number;
+            };
+        };
+        moreHours?: Array<{
+            hoursTypeId?: string;
+            periods?: Array<{
+                openDay?: string;
+                openTime?: string;
+                closeDay?: string;
+                closeTime?: string;
+            }>;
+        }>;
+        latlng?: {
+            latitude?: number;
+            longitude?: number;
+        };
+        adWordsLocationExtensions?: {
+            adPhone?: string;
+        };
+        [key: string]: unknown | string | {
+            periods?: Array<{
+                openDay?: string;
+                openTime?: string;
+                closeDay?: string;
+                closeTime?: string;
+            }>;
+        } | {
+            specialHourPeriods?: Array<{
+                startDate?: {
+                    year?: number;
+                    month?: number;
+                    day?: number;
+                };
+                endDate?: {
+                    year?: number;
+                    month?: number;
+                    day?: number;
+                };
+                openTime?: string;
+                closeTime?: string;
+                closed?: boolean;
+            }>;
+        } | {
+            description?: string;
+        } | {
+            primaryPhone?: string;
+            additionalPhones?: Array<string>;
+        } | {
+            primaryCategory?: {
+                name?: string;
+            };
+            additionalCategories?: Array<{
+                name?: string;
+            }>;
+        } | Array<{
+            structuredServiceItem?: {
+                serviceTypeId?: string;
+                description?: string;
+            };
+            freeFormServiceItem?: {
+                category?: string;
+                label?: {
+                    displayName?: string;
+                    languageCode?: string;
+                };
+            };
+            price?: {
+                currencyCode?: string;
+                units?: string;
+                nanos?: number;
+            };
+        }> | Array<string> | {
+            regionCode?: string;
+            languageCode?: string;
+            postalCode?: string;
+            administrativeArea?: string;
+            locality?: string;
+            addressLines?: Array<string>;
+        } | {
+            businessType?: 'CUSTOMER_LOCATION_ONLY' | 'CUSTOMER_AND_BUSINESS_LOCATION';
+            places?: {
+                placeInfos?: Array<{
+                    placeName?: string;
+                    placeId?: string;
+                }>;
+            };
+            regionCode?: string;
+        } | {
+            status?: 'OPEN' | 'CLOSED_PERMANENTLY' | 'CLOSED_TEMPORARILY';
+            openingDate?: {
+                year?: number;
+                month?: number;
+                day?: number;
+            };
+        } | Array<{
+            hoursTypeId?: string;
+            periods?: Array<{
+                openDay?: string;
+                openTime?: string;
+                closeDay?: string;
+                closeTime?: string;
+            }>;
+        }> | {
+            latitude?: number;
+            longitude?: number;
+        } | {
+            adPhone?: string;
+        } | undefined;
+    };
+    path: {
+        accountId: string;
+    };
+    query?: {
+        locationId?: string;
+    };
+    url: '/v1/accounts/{accountId}/gmb-location-details';
+};
+
+export type UpdateGoogleBusinessLocationDetailsResponses = {
+    /**
+     * Google Business Profile result
+     */
+    200: {
+        accountId?: string;
+        locationId?: string;
+    };
+};
+
+export type UpdateGoogleBusinessLocationDetailsResponse = UpdateGoogleBusinessLocationDetailsResponses[keyof UpdateGoogleBusinessLocationDetailsResponses];
+
+export type DeleteGoogleBusinessMediaData = {
+    body?: never;
+    path: {
+        accountId: string;
+    };
+    query: {
+        locationId?: string;
+        mediaId: string;
+    };
+    url: '/v1/accounts/{accountId}/gmb-media';
+};
+
+export type DeleteGoogleBusinessMediaResponses = {
+    /**
+     * Google Business Profile result
+     */
+    200: {
+        deleted?: boolean;
+        mediaId?: string;
+    };
+};
+
+export type DeleteGoogleBusinessMediaResponse = DeleteGoogleBusinessMediaResponses[keyof DeleteGoogleBusinessMediaResponses];
+
+export type ListGoogleBusinessMediaData = {
+    body?: never;
+    path: {
+        accountId: string;
+    };
+    query?: {
+        locationId?: string;
+        pageSize?: number;
+        pageToken?: string;
+    };
+    url: '/v1/accounts/{accountId}/gmb-media';
+};
+
+export type ListGoogleBusinessMediaResponses = {
+    /**
+     * Google Business Profile result
+     */
+    200: {
+        accountId?: string;
+        locationId?: string;
+        mediaItems?: Array<{
+            name?: string;
+            mediaFormat?: 'PHOTO' | 'VIDEO';
+            sourceUrl?: string;
+            googleUrl?: string;
+            thumbnailUrl?: string;
+            description?: string;
+            createTime?: string;
+            locationAssociation?: {
+                category?: string;
+            };
+        }>;
+        nextPageToken?: string;
+        totalMediaItemsCount?: number;
+    };
+};
+
+export type ListGoogleBusinessMediaResponse = ListGoogleBusinessMediaResponses[keyof ListGoogleBusinessMediaResponses];
+
+export type CreateGoogleBusinessMediaData = {
+    body: {
+        sourceUrl: string;
+        mediaFormat?: 'PHOTO' | 'VIDEO';
+        description?: string;
+        category?: 'CATEGORY_UNSPECIFIED' | 'COVER' | 'PROFILE' | 'LOGO' | 'EXTERIOR' | 'INTERIOR' | 'PRODUCT' | 'FOOD_AND_DRINK' | 'MENU' | 'COMMON_AREA' | 'ROOMS' | 'TEAMS' | 'AT_WORK' | 'ADDITIONAL';
+    };
+    path: {
+        accountId: string;
+    };
+    query?: {
+        locationId?: string;
+    };
+    url: '/v1/accounts/{accountId}/gmb-media';
+};
+
+export type CreateGoogleBusinessMediaResponses = {
+    /**
+     * Google Business Profile result
+     */
+    200: {
+        name?: string;
+        mediaFormat?: string;
+        googleUrl?: string;
+    };
+};
+
+export type CreateGoogleBusinessMediaResponse = CreateGoogleBusinessMediaResponses[keyof CreateGoogleBusinessMediaResponses];
+
+export type GetGmbAttributeMetadataData = {
+    body?: never;
+    path: {
+        accountId: string;
+    };
+    query?: {
+        locationId?: string;
+        categoryName?: string;
+        regionCode?: string;
+        languageCode?: string;
+        pageSize?: number;
+        pageToken?: string;
+    };
+    url: '/v1/accounts/{accountId}/gmb-attribute-metadata';
+};
+
+export type GetGmbAttributeMetadataResponses = {
+    /**
+     * Google Business Profile result
+     */
+    200: {
+        accountId?: string;
+        locationId?: string;
+        attributeMetadata?: Array<{
+            parent?: string;
+            valueType?: string;
+            displayName?: string;
+            groupDisplayName?: string;
+            repeatable?: boolean;
+            deprecated?: boolean;
+            valueMetadata?: Array<{
+                value?: string;
+                displayName?: string;
+            }>;
+        }>;
+        nextPageToken?: string;
+    };
+};
+
+export type GetGmbAttributeMetadataResponse = GetGmbAttributeMetadataResponses[keyof GetGmbAttributeMetadataResponses];
+
+export type ListGoogleBusinessCategoriesData = {
+    body?: never;
+    path: {
+        accountId: string;
+    };
+    query: {
+        regionCode: string;
+        languageCode: string;
+        query?: string;
+        pageToken?: string;
+    };
+    url: '/v1/accounts/{accountId}/gmb-categories';
+};
+
+export type ListGoogleBusinessCategoriesResponses = {
+    /**
+     * Google Business Profile result
+     */
+    200: {
+        accountId?: string;
+        categories?: Array<{
+            name?: string;
+            displayName?: string;
+        }>;
+        nextPageToken?: string;
+    };
+};
+
+export type ListGoogleBusinessCategoriesResponse = ListGoogleBusinessCategoriesResponses[keyof ListGoogleBusinessCategoriesResponses];
+
+export type GetGoogleBusinessAttributesData = {
+    body?: never;
+    path: {
+        accountId: string;
+    };
+    query?: {
+        locationId?: string;
+    };
+    url: '/v1/accounts/{accountId}/gmb-attributes';
+};
+
+export type GetGoogleBusinessAttributesResponses = {
+    /**
+     * Google Business Profile result
+     */
+    200: {
+        accountId?: string;
+        locationId?: string;
+        attributes?: Array<{
+            name?: string;
+            valueType?: string;
+            values?: Array<unknown>;
+            repeatedEnumValue?: {
+                setValues?: Array<string>;
+                unsetValues?: Array<string>;
+            };
+        }>;
+    };
+};
+
+export type GetGoogleBusinessAttributesResponse = GetGoogleBusinessAttributesResponses[keyof GetGoogleBusinessAttributesResponses];
+
+export type UpdateGoogleBusinessAttributesData = {
+    body: {
+        attributes: Array<{
+            name: string;
+            valueType?: 'ATTRIBUTE_VALUE_TYPE_UNSPECIFIED' | 'BOOL' | 'ENUM' | 'URL' | 'REPEATED_ENUM';
+            values?: Array<unknown>;
+            repeatedEnumValue?: {
+                setValues?: Array<string>;
+                unsetValues?: Array<string>;
+            };
+            uriValues?: Array<{
+                uri: string;
+            }>;
+        }>;
+        attributeMask: string;
+    };
+    path: {
+        accountId: string;
+    };
+    query?: {
+        locationId?: string;
+    };
+    url: '/v1/accounts/{accountId}/gmb-attributes';
+};
+
+export type UpdateGoogleBusinessAttributesResponses = {
+    /**
+     * Google Business Profile result
+     */
+    200: {
+        accountId?: string;
+        locationId?: string;
+        attributes?: Array<{
+            [key: string]: unknown;
+        }>;
+    };
+};
+
+export type UpdateGoogleBusinessAttributesResponse = UpdateGoogleBusinessAttributesResponses[keyof UpdateGoogleBusinessAttributesResponses];
+
+export type DeleteGoogleBusinessPlaceActionData = {
+    body?: never;
+    path: {
+        accountId: string;
+    };
+    query: {
+        locationId?: string;
+        name: string;
+    };
+    url: '/v1/accounts/{accountId}/gmb-place-actions';
+};
+
+export type DeleteGoogleBusinessPlaceActionResponses = {
+    /**
+     * Google Business Profile result
+     */
+    200: {
+        deleted?: boolean;
+        name?: string;
+    };
+};
+
+export type DeleteGoogleBusinessPlaceActionResponse = DeleteGoogleBusinessPlaceActionResponses[keyof DeleteGoogleBusinessPlaceActionResponses];
+
+export type ListGoogleBusinessPlaceActionsData = {
+    body?: never;
+    path: {
+        accountId: string;
+    };
+    query?: {
+        locationId?: string;
+        pageSize?: number;
+        pageToken?: string;
+    };
+    url: '/v1/accounts/{accountId}/gmb-place-actions';
+};
+
+export type ListGoogleBusinessPlaceActionsResponses = {
+    /**
+     * Google Business Profile result
+     */
+    200: {
+        accountId?: string;
+        locationId?: string;
+        placeActionLinks?: Array<{
+            name?: string;
+            uri?: string;
+            placeActionType?: string;
+            createTime?: string;
+            updateTime?: string;
+        }>;
+        nextPageToken?: string;
+    };
+};
+
+export type ListGoogleBusinessPlaceActionsResponse = ListGoogleBusinessPlaceActionsResponses[keyof ListGoogleBusinessPlaceActionsResponses];
+
+export type UpdateGoogleBusinessPlaceActionData = {
+    body: {
+        name: string;
+        uri?: string;
+        placeActionType?: 'APPOINTMENT' | 'ONLINE_APPOINTMENT' | 'DINING_RESERVATION' | 'FOOD_ORDERING' | 'FOOD_DELIVERY' | 'FOOD_TAKEOUT' | 'SHOP_ONLINE';
+    };
+    path: {
+        accountId: string;
+    };
+    query?: {
+        locationId?: string;
+    };
+    url: '/v1/accounts/{accountId}/gmb-place-actions';
+};
+
+export type UpdateGoogleBusinessPlaceActionResponses = {
+    /**
+     * Google Business Profile result
+     */
+    200: {
+        name?: string;
+        uri?: string;
+        placeActionType?: string;
+    };
+};
+
+export type UpdateGoogleBusinessPlaceActionResponse = UpdateGoogleBusinessPlaceActionResponses[keyof UpdateGoogleBusinessPlaceActionResponses];
+
+export type CreateGoogleBusinessPlaceActionData = {
+    body: {
+        uri: string;
+        placeActionType: 'APPOINTMENT' | 'ONLINE_APPOINTMENT' | 'DINING_RESERVATION' | 'FOOD_ORDERING' | 'FOOD_DELIVERY' | 'FOOD_TAKEOUT' | 'SHOP_ONLINE';
+    };
+    path: {
+        accountId: string;
+    };
+    query?: {
+        locationId?: string;
+    };
+    url: '/v1/accounts/{accountId}/gmb-place-actions';
+};
+
+export type CreateGoogleBusinessPlaceActionResponses = {
+    /**
+     * Google Business Profile result
+     */
+    200: {
+        name?: string;
+        uri?: string;
+        placeActionType?: string;
+    };
+};
+
+export type CreateGoogleBusinessPlaceActionResponse = CreateGoogleBusinessPlaceActionResponses[keyof CreateGoogleBusinessPlaceActionResponses];
+
+export type GetGoogleBusinessServicesData = {
+    body?: never;
+    path: {
+        accountId: string;
+    };
+    query?: {
+        locationId?: string;
+    };
+    url: '/v1/accounts/{accountId}/gmb-services';
+};
+
+export type GetGoogleBusinessServicesResponses = {
+    /**
+     * Google Business Profile result
+     */
+    200: {
+        accountId?: string;
+        locationId?: string;
+        services?: Array<{
+            structuredServiceItem?: {
+                serviceTypeId?: string;
+                description?: string;
+            };
+            freeFormServiceItem?: {
+                category?: string;
+                label?: {
+                    displayName?: string;
+                    description?: string;
+                };
+            };
+            price?: {
+                currencyCode?: string;
+                units?: string;
+                nanos?: number;
+            };
+        }>;
+    };
+};
+
+export type GetGoogleBusinessServicesResponse = GetGoogleBusinessServicesResponses[keyof GetGoogleBusinessServicesResponses];
+
+export type UpdateGoogleBusinessServicesData = {
+    body: {
+        serviceItems: Array<{
+            structuredServiceItem?: {
+                serviceTypeId: string;
+                description?: string;
+            };
+            freeFormServiceItem?: {
+                category: string;
+                label: {
+                    displayName: string;
+                    description?: string;
+                    languageCode?: string;
+                };
+            };
+            price?: {
+                currencyCode?: string;
+                units?: string;
+                nanos?: number;
+            };
+        }>;
+    };
+    path: {
+        accountId: string;
+    };
+    query?: {
+        locationId?: string;
+    };
+    url: '/v1/accounts/{accountId}/gmb-services';
+};
+
+export type UpdateGoogleBusinessServicesResponses = {
+    /**
+     * Google Business Profile result
+     */
+    200: {
+        services?: Array<{
+            [key: string]: unknown;
+        }>;
+    };
+};
+
+export type UpdateGoogleBusinessServicesResponse = UpdateGoogleBusinessServicesResponses[keyof UpdateGoogleBusinessServicesResponses];
+
+export type BatchGetGoogleBusinessReviewsData = {
+    body: {
+        locationNames: Array<string>;
+        pageSize?: number;
+        pageToken?: string;
+        orderBy?: 'updateTime desc' | 'rating' | 'rating desc';
+    };
+    path: {
+        accountId: string;
+    };
+    query?: never;
+    url: '/v1/accounts/{accountId}/gmb-reviews/batch';
+};
+
+export type BatchGetGoogleBusinessReviewsResponses = {
+    /**
+     * Google Business Profile result
+     */
+    200: {
+        accountId?: string;
+        locationReviews?: Array<{
+            name?: string;
+            review?: {
+                [key: string]: unknown;
+            };
+        }>;
+        nextPageToken?: string;
+    };
+};
+
+export type BatchGetGoogleBusinessReviewsResponse = BatchGetGoogleBusinessReviewsResponses[keyof BatchGetGoogleBusinessReviewsResponses];
+
+export type GetGoogleBusinessReviewData = {
+    body?: never;
+    path: {
+        accountId: string;
+        reviewId: string;
+    };
+    query?: {
+        locationId?: string;
+    };
+    url: '/v1/accounts/{accountId}/gmb-reviews/{reviewId}';
+};
+
+export type GetGoogleBusinessReviewResponses = {
+    /**
+     * Google Business Profile result
+     */
+    200: {
+        accountId?: string;
+        locationId?: string;
+        review?: {
+            [key: string]: unknown;
+        };
+        reviews?: Array<{
+            [key: string]: unknown;
+        }>;
+    };
+};
+
+export type GetGoogleBusinessReviewResponse = GetGoogleBusinessReviewResponses[keyof GetGoogleBusinessReviewResponses];
+
+export type DeleteGoogleBusinessReviewReplyData = {
+    body?: never;
+    path: {
+        accountId: string;
+        reviewId: string;
+    };
+    query?: never;
+    url: '/v1/accounts/{accountId}/gmb-reviews/{reviewId}/reply';
+};
+
+export type DeleteGoogleBusinessReviewReplyResponses = {
+    /**
+     * Google Business Profile result
+     */
+    200: {
+        message?: string;
+        platform?: string;
+    };
+};
+
+export type DeleteGoogleBusinessReviewReplyResponse = DeleteGoogleBusinessReviewReplyResponses[keyof DeleteGoogleBusinessReviewReplyResponses];
+
+export type ReplyToGoogleBusinessReviewData = {
+    body: {
+        comment: string;
+    };
+    path: {
+        accountId: string;
+        reviewId: string;
+    };
+    query?: never;
+    url: '/v1/accounts/{accountId}/gmb-reviews/{reviewId}/reply';
+};
+
+export type ReplyToGoogleBusinessReviewResponses = {
+    /**
+     * Google Business Profile result
+     */
+    200: {
+        reviewId?: string;
+        platform?: string;
+        reply?: {
+            [key: string]: unknown;
+        };
+    };
+};
+
+export type ReplyToGoogleBusinessReviewResponse = ReplyToGoogleBusinessReviewResponses[keyof ReplyToGoogleBusinessReviewResponses];
+
+export type GetPendingOAuthDataData = {
+    body?: never;
+    path?: never;
+    query: {
+        token: string;
+    };
+    url: '/v1/connect/pending-data';
+};
+
+export type GetPendingOAuthDataResponses = {
+    /**
+     * Google Business Profile result
+     */
+    200: {
+        locations?: Array<{
+            [key: string]: unknown;
+        }>;
+        profileId?: string;
+        platform?: string;
+        hasMore?: boolean;
+    };
+};
+
+export type GetPendingOAuthDataResponse = GetPendingOAuthDataResponses[keyof GetPendingOAuthDataResponses];
+
+export type GetGmbLocationsData = {
+    body?: never;
+    path: {
+        accountId: string;
+    };
+    query?: {
+        search?: string;
+        filter?: string;
+        limit?: number;
+    };
+    url: '/v1/accounts/{accountId}/gmb-locations';
+};
+
+export type GetGmbLocationsResponses = {
+    /**
+     * Google Business Profile result
+     */
+    200: {
+        locations?: Array<{
+            id?: string;
+            name?: string;
+            accountId?: string;
+            accountName?: string;
+            address?: string;
+            category?: string;
+            websiteUrl?: string;
+            storeCode?: string;
+        }>;
+        hasMore?: boolean;
+        selectedLocationId?: string;
+    };
+};
+
+export type GetGmbLocationsResponse = GetGmbLocationsResponses[keyof GetGmbLocationsResponses];
+
+export type CreateGoogleBusinessLocationData = {
+    body: {
+        title: string;
+        languageCode: string;
+        primaryCategory: string;
+        additionalCategories?: Array<string>;
+        storefrontAddress?: {
+            regionCode: string;
+            languageCode?: string;
+            postalCode?: string;
+            administrativeArea?: string;
+            locality?: string;
+            addressLines: Array<string>;
+        };
+        serviceArea?: {
+            businessType: 'CUSTOMER_LOCATION_ONLY' | 'CUSTOMER_AND_BUSINESS_LOCATION';
+            regionCode?: string;
+            places?: {
+                placeInfos?: Array<{
+                    placeName: string;
+                    placeId: string;
+                }>;
+            };
+        };
+        phone?: string;
+        websiteUri?: string;
+        description?: string;
+        regularHours?: {
+            [key: string]: unknown;
+        };
+        validateOnly?: boolean;
+    };
+    path: {
+        accountId: string;
+    };
+    query?: never;
+    url: '/v1/accounts/{accountId}/gmb-locations';
+};
+
+export type CreateGoogleBusinessLocationResponses = {
+    /**
+     * Google Business Profile result
+     */
+    200: {
+        accountId?: string;
+        validateOnly?: boolean;
+        location?: {
+            [key: string]: unknown;
+        };
+        voiceOfMerchantState?: {
+            [key: string]: unknown;
+        } | null;
+    };
+};
+
+export type CreateGoogleBusinessLocationResponse = CreateGoogleBusinessLocationResponses[keyof CreateGoogleBusinessLocationResponses];
+
+export type UpdateGmbLocationData = {
+    body: {
+        selectedLocationId: string;
+        googleAccountId?: string;
+    };
+    path: {
+        accountId: string;
+    };
+    query?: never;
+    url: '/v1/accounts/{accountId}/gmb-locations';
+};
+
+export type UpdateGmbLocationResponses = {
+    /**
+     * Google Business Profile result
+     */
+    200: {
+        message?: string;
+        selectedLocation?: {
+            id?: string;
+            name?: string;
+        };
+    };
+};
+
+export type UpdateGmbLocationResponse = UpdateGmbLocationResponses[keyof UpdateGmbLocationResponses];
+
+export type SearchGoogleBusinessLocationsData = {
+    body: {
+        query?: string;
+        location?: {
+            title: string;
+            storefrontAddress?: {
+                [key: string]: unknown;
+            };
+            [key: string]: unknown | string | {
+                [key: string]: unknown;
+            } | undefined;
+        };
+        pageSize?: number;
+    };
+    path: {
+        accountId: string;
+    };
+    query?: never;
+    url: '/v1/accounts/{accountId}/gmb-locations/search';
+};
+
+export type SearchGoogleBusinessLocationsResponses = {
+    /**
+     * Google Business Profile result
+     */
+    200: {
+        accountId?: string;
+        googleLocations?: Array<{
+            name?: string;
+            location?: {
+                [key: string]: unknown;
+            };
+            requestAdminRightsUri?: string;
+        }>;
+    };
+};
+
+export type SearchGoogleBusinessLocationsResponse = SearchGoogleBusinessLocationsResponses[keyof SearchGoogleBusinessLocationsResponses];
+
+export type AssignGoogleBusinessLocationData = {
+    body: {
+        profileId: string;
+        selectedLocationId: string;
+        googleAccountId?: string;
+    };
+    path: {
+        accountId: string;
+    };
+    query?: never;
+    url: '/v1/accounts/{accountId}/gmb-locations/assign';
+};
+
+export type AssignGoogleBusinessLocationResponses = {
+    /**
+     * Google Business Profile result
+     */
+    200: {
+        message?: string;
+        account?: {
+            accountId?: string;
+            platform?: string;
+            username?: string;
+            displayName?: string;
+            isActive?: boolean;
+            selectedLocationName?: string;
+            selectedLocationId?: string;
+        };
+    };
+};
+
+export type AssignGoogleBusinessLocationResponse = AssignGoogleBusinessLocationResponses[keyof AssignGoogleBusinessLocationResponses];
+
+export type ListInboxReviewsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        profileId?: string;
+        platform?: 'googlebusiness';
+        minRating?: number;
+        maxRating?: number;
+        hasReply?: boolean;
+        sortBy?: 'date' | 'rating';
+        sortOrder?: 'asc' | 'desc';
+        limit?: number;
+        cursor?: string;
+        accountId?: string;
+    };
+    url: '/v1/inbox/reviews';
+};
+
+export type ListInboxReviewsResponses = {
+    /**
+     * Google Business Profile result
+     */
+    200: {
+        status?: string;
+        data?: Array<{
+            id?: string;
+            platform?: string;
+            accountId?: string;
+            accountUsername?: string;
+            locationId?: string;
+            locationName?: string | null;
+            reviewer?: {
+                id?: string | null;
+                name?: string;
+                profileImage?: string | null;
+            };
+            rating?: number | null;
+            recommendationType?: 'positive' | 'negative' | null;
+            text?: string;
+            created?: string;
+            hasReply?: boolean;
+            hasPhotos?: boolean;
+            photoCount?: number;
+            photos?: Array<{
+                url?: string;
+            }>;
+            reply?: {
+                [key: string]: unknown;
+            };
+            replies?: Array<{
+                id: string;
+                text: string;
+                created: string;
+                parentId: string | null;
+                fromPage: boolean;
+                author: {
+                    id: string | null;
+                    name: string | null;
+                };
+            }>;
+            reviewUrl?: string | null;
+        }>;
+        pagination?: {
+            hasMore?: boolean;
+            nextCursor?: string | null;
+        };
+        meta?: {
+            accountsQueried?: number;
+            accountsFailed?: number;
+            failedAccounts?: Array<{
+                accountId?: string;
+                accountUsername?: string | null;
+                platform?: string;
+                error?: string;
+                code?: string | null;
+                retryAfter?: number | null;
+            }>;
+            lastUpdated?: string;
+            accountsSkipped?: Array<{
+                accountId?: string;
+                platform?: string;
+            }>;
+            truncatedAccounts?: Array<{
+                accountId?: string;
+                platform?: string;
+            }>;
+        };
+        summary?: {
+            totalReviews?: number;
+            averageRating?: number | null;
+        };
+    };
+};
+
+export type ListInboxReviewsResponse = ListInboxReviewsResponses[keyof ListInboxReviewsResponses];
+
+export type DeleteInboxReviewReplyData = {
+    body: {
+        accountId: string;
+    };
+    path: {
+        reviewId: string;
+    };
+    query?: never;
+    url: '/v1/inbox/reviews/{reviewId}/reply';
+};
+
+export type DeleteInboxReviewReplyResponses = {
+    /**
+     * Google Business Profile result
+     */
+    200: {
+        status?: string;
+        message?: string;
+        platform?: string;
+    };
+};
+
+export type DeleteInboxReviewReplyResponse = DeleteInboxReviewReplyResponses[keyof DeleteInboxReviewReplyResponses];
+
+export type ReplyToInboxReviewData = {
+    body: {
+        accountId: string;
+        message: string;
+    };
+    path: {
+        reviewId: string;
+    };
+    query?: never;
+    url: '/v1/inbox/reviews/{reviewId}/reply';
+};
+
+export type ReplyToInboxReviewResponses = {
+    /**
+     * Google Business Profile result
+     */
+    200: {
+        status?: string;
+        reply?: {
+            [key: string]: unknown;
+        };
+        platform?: string;
+    };
+};
+
+export type ReplyToInboxReviewResponse = ReplyToInboxReviewResponses[keyof ReplyToInboxReviewResponses];
+
+export type ListGoogleBusinessPostsData = {
+    body?: never;
+    path: {
+        accountId: string;
+    };
+    query?: {
+        pageSize?: string;
+        pageToken?: string;
+    };
+    url: '/v1/accounts/{accountId}/gmb-posts';
+};
+
+export type ListGoogleBusinessPostsResponses = {
+    /**
+     * Local post result
+     */
+    200: {
+        [key: string]: unknown;
+    };
+};
+
+export type ListGoogleBusinessPostsResponse = ListGoogleBusinessPostsResponses[keyof ListGoogleBusinessPostsResponses];
+
+export type DeleteGoogleBusinessPostData = {
+    body?: never;
+    path: {
+        accountId: string;
+        postId: string;
+    };
+    query?: never;
+    url: '/v1/accounts/{accountId}/gmb-posts/{postId}';
+};
+
+export type DeleteGoogleBusinessPostResponses = {
+    /**
+     * Local post result
+     */
+    200: {
+        [key: string]: unknown;
+    };
+};
+
+export type DeleteGoogleBusinessPostResponse = DeleteGoogleBusinessPostResponses[keyof DeleteGoogleBusinessPostResponses];
+
+export type GetGoogleBusinessPostData = {
+    body?: never;
+    path: {
+        accountId: string;
+        postId: string;
+    };
+    query?: never;
+    url: '/v1/accounts/{accountId}/gmb-posts/{postId}';
+};
+
+export type GetGoogleBusinessPostResponses = {
+    /**
+     * Local post result
+     */
+    200: {
+        [key: string]: unknown;
+    };
+};
+
+export type GetGoogleBusinessPostResponse = GetGoogleBusinessPostResponses[keyof GetGoogleBusinessPostResponses];
+
+export type UpdateGoogleBusinessPostData = {
+    body: {
+        locationId?: string;
+        languageCode?: string;
+        topicType?: 'STANDARD' | 'EVENT' | 'OFFER';
+        callToAction?: {
+            type: 'LEARN_MORE' | 'BOOK' | 'ORDER' | 'SHOP' | 'SIGN_UP' | 'CALL';
+            url: string;
+        };
+        event?: {
+            title: string;
+            schedule: {
+                startDate: {
+                    year: number;
+                    month: number;
+                    day: number;
+                };
+                startTime?: {
+                    hours?: number;
+                    minutes?: number;
+                };
+                endDate: {
+                    year: number;
+                    month: number;
+                    day: number;
+                };
+                endTime?: {
+                    hours?: number;
+                    minutes?: number;
+                };
+            };
+        };
+        offer?: {
+            redeemOnlineUrl?: string;
+            termsConditions?: string;
+            couponCode?: string;
+        };
+        summary?: string;
+        media?: Array<{
+            [key: string]: unknown;
+        }>;
+    };
+    path: {
+        accountId: string;
+        postId: string;
+    };
+    query?: never;
+    url: '/v1/accounts/{accountId}/gmb-posts/{postId}';
+};
+
+export type UpdateGoogleBusinessPostResponses = {
+    /**
+     * Local post result
+     */
+    200: {
+        [key: string]: unknown;
+    };
+};
+
+export type UpdateGoogleBusinessPostResponse = UpdateGoogleBusinessPostResponses[keyof UpdateGoogleBusinessPostResponses];
 
 export type ClientOptions = {
     baseUrl: 'https://api.postzen.dev' | (string & {});

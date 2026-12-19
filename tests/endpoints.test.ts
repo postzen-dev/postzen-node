@@ -244,6 +244,224 @@ describe('Endpoint Methods', () => {
 
   });
 
+  describe('googlebusinessprofile', () => {
+    it('has assignGoogleBusinessLocation', () => {
+      expect(client.googlebusinessprofile.assignGoogleBusinessLocation).toBeDefined();
+      expect(client.googlebusinessprofile.assignGoogleBusinessLocation).toBeTypeOf('function');
+    });
+
+    it('has batchGetGoogleBusinessReviews', () => {
+      expect(client.googlebusinessprofile.batchGetGoogleBusinessReviews).toBeDefined();
+      expect(client.googlebusinessprofile.batchGetGoogleBusinessReviews).toBeTypeOf('function');
+    });
+
+    it('has completeGoogleBusinessVerification', () => {
+      expect(client.googlebusinessprofile.completeGoogleBusinessVerification).toBeDefined();
+      expect(client.googlebusinessprofile.completeGoogleBusinessVerification).toBeTypeOf('function');
+    });
+
+    it('has createGoogleBusinessLocation', () => {
+      expect(client.googlebusinessprofile.createGoogleBusinessLocation).toBeDefined();
+      expect(client.googlebusinessprofile.createGoogleBusinessLocation).toBeTypeOf('function');
+    });
+
+    it('has createGoogleBusinessMedia', () => {
+      expect(client.googlebusinessprofile.createGoogleBusinessMedia).toBeDefined();
+      expect(client.googlebusinessprofile.createGoogleBusinessMedia).toBeTypeOf('function');
+    });
+
+    it('has createGoogleBusinessPlaceAction', () => {
+      expect(client.googlebusinessprofile.createGoogleBusinessPlaceAction).toBeDefined();
+      expect(client.googlebusinessprofile.createGoogleBusinessPlaceAction).toBeTypeOf('function');
+    });
+
+    it('has deleteGoogleBusinessMedia', () => {
+      expect(client.googlebusinessprofile.deleteGoogleBusinessMedia).toBeDefined();
+      expect(client.googlebusinessprofile.deleteGoogleBusinessMedia).toBeTypeOf('function');
+    });
+
+    it('has deleteGoogleBusinessPlaceAction', () => {
+      expect(client.googlebusinessprofile.deleteGoogleBusinessPlaceAction).toBeDefined();
+      expect(client.googlebusinessprofile.deleteGoogleBusinessPlaceAction).toBeTypeOf('function');
+    });
+
+    it('has deleteGoogleBusinessPost', () => {
+      expect(client.googlebusinessprofile.deleteGoogleBusinessPost).toBeDefined();
+      expect(client.googlebusinessprofile.deleteGoogleBusinessPost).toBeTypeOf('function');
+    });
+
+    it('has deleteGoogleBusinessReviewReply', () => {
+      expect(client.googlebusinessprofile.deleteGoogleBusinessReviewReply).toBeDefined();
+      expect(client.googlebusinessprofile.deleteGoogleBusinessReviewReply).toBeTypeOf('function');
+    });
+
+    it('has deleteInboxReviewReply', () => {
+      expect(client.googlebusinessprofile.deleteInboxReviewReply).toBeDefined();
+      expect(client.googlebusinessprofile.deleteInboxReviewReply).toBeTypeOf('function');
+    });
+
+    it('has fetchGoogleBusinessVerificationOptions', () => {
+      expect(client.googlebusinessprofile.fetchGoogleBusinessVerificationOptions).toBeDefined();
+      expect(client.googlebusinessprofile.fetchGoogleBusinessVerificationOptions).toBeTypeOf('function');
+    });
+
+    it('has getGmbAttributeMetadata', () => {
+      expect(client.googlebusinessprofile.getGmbAttributeMetadata).toBeDefined();
+      expect(client.googlebusinessprofile.getGmbAttributeMetadata).toBeTypeOf('function');
+    });
+
+    it('has getGmbLocations', () => {
+      expect(client.googlebusinessprofile.getGmbLocations).toBeDefined();
+      expect(client.googlebusinessprofile.getGmbLocations).toBeTypeOf('function');
+    });
+
+    it('has getGoogleBusinessAttributes', () => {
+      expect(client.googlebusinessprofile.getGoogleBusinessAttributes).toBeDefined();
+      expect(client.googlebusinessprofile.getGoogleBusinessAttributes).toBeTypeOf('function');
+    });
+
+    it('has getGoogleBusinessFoodMenus', () => {
+      expect(client.googlebusinessprofile.getGoogleBusinessFoodMenus).toBeDefined();
+      expect(client.googlebusinessprofile.getGoogleBusinessFoodMenus).toBeTypeOf('function');
+    });
+
+    it('has getGoogleBusinessLocationDetails', () => {
+      expect(client.googlebusinessprofile.getGoogleBusinessLocationDetails).toBeDefined();
+      expect(client.googlebusinessprofile.getGoogleBusinessLocationDetails).toBeTypeOf('function');
+    });
+
+    it('has getGoogleBusinessPerformance', () => {
+      expect(client.googlebusinessprofile.getGoogleBusinessPerformance).toBeDefined();
+      expect(client.googlebusinessprofile.getGoogleBusinessPerformance).toBeTypeOf('function');
+    });
+
+    it('has getGoogleBusinessPost', () => {
+      expect(client.googlebusinessprofile.getGoogleBusinessPost).toBeDefined();
+      expect(client.googlebusinessprofile.getGoogleBusinessPost).toBeTypeOf('function');
+    });
+
+    it('has getGoogleBusinessReview', () => {
+      expect(client.googlebusinessprofile.getGoogleBusinessReview).toBeDefined();
+      expect(client.googlebusinessprofile.getGoogleBusinessReview).toBeTypeOf('function');
+    });
+
+    it('has getGoogleBusinessReviews', () => {
+      expect(client.googlebusinessprofile.getGoogleBusinessReviews).toBeDefined();
+      expect(client.googlebusinessprofile.getGoogleBusinessReviews).toBeTypeOf('function');
+    });
+
+    it('has getGoogleBusinessSearchKeywords', () => {
+      expect(client.googlebusinessprofile.getGoogleBusinessSearchKeywords).toBeDefined();
+      expect(client.googlebusinessprofile.getGoogleBusinessSearchKeywords).toBeTypeOf('function');
+    });
+
+    it('has getGoogleBusinessServices', () => {
+      expect(client.googlebusinessprofile.getGoogleBusinessServices).toBeDefined();
+      expect(client.googlebusinessprofile.getGoogleBusinessServices).toBeTypeOf('function');
+    });
+
+    it('has getGoogleBusinessVerifications', () => {
+      expect(client.googlebusinessprofile.getGoogleBusinessVerifications).toBeDefined();
+      expect(client.googlebusinessprofile.getGoogleBusinessVerifications).toBeTypeOf('function');
+    });
+
+    it('has getPendingOAuthData', () => {
+      expect(client.googlebusinessprofile.getPendingOAuthData).toBeDefined();
+      expect(client.googlebusinessprofile.getPendingOAuthData).toBeTypeOf('function');
+    });
+
+    it('has listGoogleBusinessCategories', () => {
+      expect(client.googlebusinessprofile.listGoogleBusinessCategories).toBeDefined();
+      expect(client.googlebusinessprofile.listGoogleBusinessCategories).toBeTypeOf('function');
+    });
+
+    it('has listGoogleBusinessLocations', () => {
+      expect(client.googlebusinessprofile.listGoogleBusinessLocations).toBeDefined();
+      expect(client.googlebusinessprofile.listGoogleBusinessLocations).toBeTypeOf('function');
+    });
+
+    it('has listGoogleBusinessMedia', () => {
+      expect(client.googlebusinessprofile.listGoogleBusinessMedia).toBeDefined();
+      expect(client.googlebusinessprofile.listGoogleBusinessMedia).toBeTypeOf('function');
+    });
+
+    it('has listGoogleBusinessPlaceActions', () => {
+      expect(client.googlebusinessprofile.listGoogleBusinessPlaceActions).toBeDefined();
+      expect(client.googlebusinessprofile.listGoogleBusinessPlaceActions).toBeTypeOf('function');
+    });
+
+    it('has listGoogleBusinessPosts', () => {
+      expect(client.googlebusinessprofile.listGoogleBusinessPosts).toBeDefined();
+      expect(client.googlebusinessprofile.listGoogleBusinessPosts).toBeTypeOf('function');
+    });
+
+    it('has listInboxReviews', () => {
+      expect(client.googlebusinessprofile.listInboxReviews).toBeDefined();
+      expect(client.googlebusinessprofile.listInboxReviews).toBeTypeOf('function');
+    });
+
+    it('has replyToGoogleBusinessReview', () => {
+      expect(client.googlebusinessprofile.replyToGoogleBusinessReview).toBeDefined();
+      expect(client.googlebusinessprofile.replyToGoogleBusinessReview).toBeTypeOf('function');
+    });
+
+    it('has replyToInboxReview', () => {
+      expect(client.googlebusinessprofile.replyToInboxReview).toBeDefined();
+      expect(client.googlebusinessprofile.replyToInboxReview).toBeTypeOf('function');
+    });
+
+    it('has searchGoogleBusinessLocations', () => {
+      expect(client.googlebusinessprofile.searchGoogleBusinessLocations).toBeDefined();
+      expect(client.googlebusinessprofile.searchGoogleBusinessLocations).toBeTypeOf('function');
+    });
+
+    it('has selectGoogleBusinessLocation', () => {
+      expect(client.googlebusinessprofile.selectGoogleBusinessLocation).toBeDefined();
+      expect(client.googlebusinessprofile.selectGoogleBusinessLocation).toBeTypeOf('function');
+    });
+
+    it('has startGoogleBusinessVerification', () => {
+      expect(client.googlebusinessprofile.startGoogleBusinessVerification).toBeDefined();
+      expect(client.googlebusinessprofile.startGoogleBusinessVerification).toBeTypeOf('function');
+    });
+
+    it('has updateGmbLocation', () => {
+      expect(client.googlebusinessprofile.updateGmbLocation).toBeDefined();
+      expect(client.googlebusinessprofile.updateGmbLocation).toBeTypeOf('function');
+    });
+
+    it('has updateGoogleBusinessAttributes', () => {
+      expect(client.googlebusinessprofile.updateGoogleBusinessAttributes).toBeDefined();
+      expect(client.googlebusinessprofile.updateGoogleBusinessAttributes).toBeTypeOf('function');
+    });
+
+    it('has updateGoogleBusinessFoodMenus', () => {
+      expect(client.googlebusinessprofile.updateGoogleBusinessFoodMenus).toBeDefined();
+      expect(client.googlebusinessprofile.updateGoogleBusinessFoodMenus).toBeTypeOf('function');
+    });
+
+    it('has updateGoogleBusinessLocationDetails', () => {
+      expect(client.googlebusinessprofile.updateGoogleBusinessLocationDetails).toBeDefined();
+      expect(client.googlebusinessprofile.updateGoogleBusinessLocationDetails).toBeTypeOf('function');
+    });
+
+    it('has updateGoogleBusinessPlaceAction', () => {
+      expect(client.googlebusinessprofile.updateGoogleBusinessPlaceAction).toBeDefined();
+      expect(client.googlebusinessprofile.updateGoogleBusinessPlaceAction).toBeTypeOf('function');
+    });
+
+    it('has updateGoogleBusinessPost', () => {
+      expect(client.googlebusinessprofile.updateGoogleBusinessPost).toBeDefined();
+      expect(client.googlebusinessprofile.updateGoogleBusinessPost).toBeTypeOf('function');
+    });
+
+    it('has updateGoogleBusinessServices', () => {
+      expect(client.googlebusinessprofile.updateGoogleBusinessServices).toBeDefined();
+      expect(client.googlebusinessprofile.updateGoogleBusinessServices).toBeTypeOf('function');
+    });
+
+  });
+
   describe('contacts', () => {
     it('has bulkCreateContacts', () => {
       expect(client.contacts.bulkCreateContacts).toBeDefined();
