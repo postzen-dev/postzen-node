@@ -4389,6 +4389,22 @@ export type GoogleBusinessSettings = {
     };
 };
 
+export type AccountGroup = {
+    _id: string;
+    /**
+     * Unique per user after trimming surrounding whitespace.
+     */
+    name: string;
+    /**
+     * Social account IDs from listAccounts. Duplicates are removed in selection order. Accounts can span profiles.
+     */
+    accountIds: Array<string>;
+    /**
+     * PostZen user who owns the group.
+     */
+    createdBy: string;
+};
+
 export type ListProfilesData = {
     body?: never;
     path?: never;
@@ -4588,6 +4604,241 @@ export type UpdateProfileResponses = {
 };
 
 export type UpdateProfileResponse = UpdateProfileResponses[keyof UpdateProfileResponses];
+
+export type ListAccountGroupsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/account-groups';
+};
+
+export type ListAccountGroupsErrors = {
+    /**
+     * Missing or invalid API key.
+     */
+    401: ErrorResponse;
+    /**
+     * A plan limit, missing payment method, or paused account prevents the requested operation.
+     */
+    402: PaymentRequiredError;
+    /**
+     * The API key does not have sufficient permission or profile access.
+     */
+    403: ErrorResponse;
+    /**
+     * Rate limit exceeded. Retry after the interval indicated by the `Retry-After` header.
+     */
+    429: RateLimitError;
+    /**
+     * Unexpected server error.
+     */
+    500: ErrorResponse;
+};
+
+export type ListAccountGroupsError = ListAccountGroupsErrors[keyof ListAccountGroupsErrors];
+
+export type ListAccountGroupsResponses = {
+    /**
+     * Visible groups.
+     */
+    200: {
+        groups: Array<AccountGroup>;
+    };
+};
+
+export type ListAccountGroupsResponse = ListAccountGroupsResponses[keyof ListAccountGroupsResponses];
+
+export type CreateAccountGroupData = {
+    body: {
+        /**
+         * Unique per user after trimming surrounding whitespace.
+         */
+        name: string;
+        /**
+         * Social account IDs from listAccounts. Duplicates are removed in selection order. Accounts can span profiles.
+         */
+        accountIds: Array<string>;
+        /**
+         * Ignored. Membership determines profile access.
+         * @deprecated
+         */
+        profileId?: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/account-groups';
+};
+
+export type CreateAccountGroupErrors = {
+    /**
+     * Invalid request.
+     */
+    400: ErrorResponse;
+    /**
+     * Missing or invalid API key.
+     */
+    401: ErrorResponse;
+    /**
+     * A plan limit, missing payment method, or paused account prevents the requested operation.
+     */
+    402: PaymentRequiredError;
+    /**
+     * The API key does not have sufficient permission or profile access.
+     */
+    403: ErrorResponse;
+    /**
+     * The resource is busy or conflicts with an in-progress operation.
+     */
+    409: ErrorResponse;
+    /**
+     * Rate limit exceeded. Retry after the interval indicated by the `Retry-After` header.
+     */
+    429: RateLimitError;
+    /**
+     * Unexpected server error.
+     */
+    500: ErrorResponse;
+};
+
+export type CreateAccountGroupError = CreateAccountGroupErrors[keyof CreateAccountGroupErrors];
+
+export type CreateAccountGroupResponses = {
+    /**
+     * Account group created.
+     */
+    201: {
+        message: string;
+        group: AccountGroup;
+    };
+};
+
+export type CreateAccountGroupResponse = CreateAccountGroupResponses[keyof CreateAccountGroupResponses];
+
+export type DeleteAccountGroupData = {
+    body?: never;
+    path: {
+        /**
+         * Account group ID from listAccountGroups.
+         */
+        groupId: string;
+    };
+    query?: never;
+    url: '/v1/account-groups/{groupId}';
+};
+
+export type DeleteAccountGroupErrors = {
+    /**
+     * Invalid request.
+     */
+    400: ErrorResponse;
+    /**
+     * Missing or invalid API key.
+     */
+    401: ErrorResponse;
+    /**
+     * A plan limit, missing payment method, or paused account prevents the requested operation.
+     */
+    402: PaymentRequiredError;
+    /**
+     * The API key does not have sufficient permission or profile access.
+     */
+    403: ErrorResponse;
+    /**
+     * Resource not found.
+     */
+    404: ErrorResponse;
+    /**
+     * Rate limit exceeded. Retry after the interval indicated by the `Retry-After` header.
+     */
+    429: RateLimitError;
+    /**
+     * Unexpected server error.
+     */
+    500: ErrorResponse;
+};
+
+export type DeleteAccountGroupError = DeleteAccountGroupErrors[keyof DeleteAccountGroupErrors];
+
+export type DeleteAccountGroupResponses = {
+    /**
+     * Account group deleted.
+     */
+    200: {
+        message: string;
+    };
+};
+
+export type DeleteAccountGroupResponse = DeleteAccountGroupResponses[keyof DeleteAccountGroupResponses];
+
+export type UpdateAccountGroupData = {
+    body: {
+        /**
+         * Unique per user after trimming surrounding whitespace.
+         */
+        name?: string;
+        /**
+         * Social account IDs from listAccounts. Duplicates are removed in selection order. Accounts can span profiles.
+         */
+        accountIds?: Array<string>;
+    };
+    path: {
+        /**
+         * Account group ID from listAccountGroups.
+         */
+        groupId: string;
+    };
+    query?: never;
+    url: '/v1/account-groups/{groupId}';
+};
+
+export type UpdateAccountGroupErrors = {
+    /**
+     * Invalid request.
+     */
+    400: ErrorResponse;
+    /**
+     * Missing or invalid API key.
+     */
+    401: ErrorResponse;
+    /**
+     * A plan limit, missing payment method, or paused account prevents the requested operation.
+     */
+    402: PaymentRequiredError;
+    /**
+     * The API key does not have sufficient permission or profile access.
+     */
+    403: ErrorResponse;
+    /**
+     * Resource not found.
+     */
+    404: ErrorResponse;
+    /**
+     * The resource is busy or conflicts with an in-progress operation.
+     */
+    409: ErrorResponse;
+    /**
+     * Rate limit exceeded. Retry after the interval indicated by the `Retry-After` header.
+     */
+    429: RateLimitError;
+    /**
+     * Unexpected server error.
+     */
+    500: ErrorResponse;
+};
+
+export type UpdateAccountGroupError = UpdateAccountGroupErrors[keyof UpdateAccountGroupErrors];
+
+export type UpdateAccountGroupResponses = {
+    /**
+     * Account group updated.
+     */
+    200: {
+        message: string;
+        group: AccountGroup;
+    };
+};
+
+export type UpdateAccountGroupResponse = UpdateAccountGroupResponses[keyof UpdateAccountGroupResponses];
 
 export type ListAccountsData = {
     body?: never;

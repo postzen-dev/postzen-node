@@ -13,6 +13,7 @@ import {
   bulkUploadPosts,
   completeConnect,
   completeGoogleBusinessVerification,
+  createAccountGroup,
   createApiKey,
   createCommentAutomation,
   createConnectUrl,
@@ -26,6 +27,7 @@ import {
   createProfile,
   createQueueSlot,
   createWebhook,
+  deleteAccountGroup,
   deleteApiKey,
   deleteCommentAutomation,
   deleteContact,
@@ -72,6 +74,7 @@ import {
   getWebhook,
   hideInboxComment,
   likeInboxComment,
+  listAccountGroups,
   listAccounts,
   listApiKeys,
   listCommentAutomationLogs,
@@ -114,6 +117,7 @@ import {
   testWebhook,
   unhideInboxComment,
   unlikeInboxComment,
+  updateAccountGroup,
   updateCommentAutomation,
   updateContact,
   updateGmbLocation,
@@ -438,6 +442,16 @@ export class PostZen {
     getContactChannels: ((options?: Parameters<typeof getContactChannels>[0]) => getContactChannels(this._withRequestOptions(options) as Parameters<typeof getContactChannels>[0])) as typeof getContactChannels,
     listContacts: ((options?: Parameters<typeof listContacts>[0]) => listContacts(this._withRequestOptions(options) as Parameters<typeof listContacts>[0])) as typeof listContacts,
     updateContact: ((options?: Parameters<typeof updateContact>[0]) => updateContact(this._withRequestOptions(options) as Parameters<typeof updateContact>[0])) as typeof updateContact,
+  };
+
+  /**
+   * accountgroups API
+   */
+  accountgroups = {
+    createAccountGroup: ((options?: Parameters<typeof createAccountGroup>[0]) => createAccountGroup(this._withRequestOptions(options) as Parameters<typeof createAccountGroup>[0])) as typeof createAccountGroup,
+    deleteAccountGroup: ((options?: Parameters<typeof deleteAccountGroup>[0]) => deleteAccountGroup(this._withRequestOptions(options) as Parameters<typeof deleteAccountGroup>[0])) as typeof deleteAccountGroup,
+    listAccountGroups: ((options?: Parameters<typeof listAccountGroups>[0]) => listAccountGroups(this._withRequestOptions(options) as Parameters<typeof listAccountGroups>[0])) as typeof listAccountGroups,
+    updateAccountGroup: ((options?: Parameters<typeof updateAccountGroup>[0]) => updateAccountGroup(this._withRequestOptions(options) as Parameters<typeof updateAccountGroup>[0])) as typeof updateAccountGroup,
   };
 
   /**

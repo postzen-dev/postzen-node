@@ -500,6 +500,29 @@ describe('Endpoint Methods', () => {
 
   });
 
+  describe('accountgroups', () => {
+    it('has createAccountGroup', () => {
+      expect(client.accountgroups.createAccountGroup).toBeDefined();
+      expect(client.accountgroups.createAccountGroup).toBeTypeOf('function');
+    });
+
+    it('has deleteAccountGroup', () => {
+      expect(client.accountgroups.deleteAccountGroup).toBeDefined();
+      expect(client.accountgroups.deleteAccountGroup).toBeTypeOf('function');
+    });
+
+    it('has listAccountGroups', () => {
+      expect(client.accountgroups.listAccountGroups).toBeDefined();
+      expect(client.accountgroups.listAccountGroups).toBeTypeOf('function');
+    });
+
+    it('has updateAccountGroup', () => {
+      expect(client.accountgroups.updateAccountGroup).toBeDefined();
+      expect(client.accountgroups.updateAccountGroup).toBeTypeOf('function');
+    });
+
+  });
+
   describe('apikeys', () => {
     it('has createApiKey', () => {
       expect(client.apikeys.createApiKey).toBeDefined();
