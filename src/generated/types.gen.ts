@@ -8263,7 +8263,7 @@ export type CreateCommentAutomationErrors = {
      */
     404: ErrorResponse;
     /**
-     * limitReached (the plan's automation limit: Free 100, Starter 500, Pro 1,000, Scale 2,000), accountLimitReached (500 per connected account on every plan), or duplicatePostAutomation (an active per-post automation already exists).
+     * limitReached (the plan's automation limit: Free 100, Starter 500, Pro 1,000, Scale 2,000), accountLimitReached (500 per connected account on these plans), or duplicatePostAutomation (an active per-post automation already exists).
      */
     409: ErrorResponse;
     /**
