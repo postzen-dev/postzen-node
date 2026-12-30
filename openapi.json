@@ -797,8 +797,8 @@
 									"planId": "free",
 									"planName": "Free",
 									"posts": {
-										"used": 17,
-										"limit": 20,
+										"used": 7,
+										"limit": 10,
 										"remaining": 3,
 										"periodEndsAt": "2027-01-01T00:00:00.000Z"
 									},
@@ -2061,7 +2061,7 @@
 									"message": "Post published successfully",
 									"usage": {
 										"postsUsed": 4,
-										"postLimit": 20,
+										"postLimit": 10,
 										"periodEndsAt": "2026-11-01T00:00:00.000Z",
 										"upgradeUrl": "https://app.postzen.dev/billing?source=post_usage&utm_source=api&utm_medium=usage&utm_campaign=post_cap"
 									}
