@@ -1399,6 +1399,16 @@
 				"description": "Initiates an OAuth connection flow and returns an authorization URL to redirect the user to. The OAuth state expires after 10 minutes. This endpoint requires a read-write API key.\n\nFor `bluesky`, the returned `authUrl` is a PostZen-hosted page where the user enters their Bluesky handle and app password (no developer app or OAuth redirect is required); the connection completes when they submit that form.\n\nFor `telegram`, the returned `authUrl` is a PostZen-hosted page that issues a short-lived access code (there is no OAuth grant and no Telegram authorization screen); the connection completes when the user adds @PostZenScheduleBot as an administrator of a channel or group and sends that code to the bot.\n\nTo reauthorize an existing account, pass `accountId` instead of `profileId`. The flow is pinned to that account: the user must authorize the same provider account, and the account keeps its id, profile, scheduled posts and comment automations. Reauthorizing an account whose status is `connected` or `needsReauth` does not count against your plan's included accounts. Disconnecting and connecting again instead creates a new account id and cancels the account's pending posts, so prefer `accountId`.\n\nFor `tiktok`, new connections use PostZen's TikTok for Business app. Reconnecting an account that was connected earlier moves it to that app in place: pass its `accountId`, or connect in the same profile and PostZen moves the account whose display name matches. After a move the redirect may carry `affected_scheduled_videos`, the number of scheduled videos that are not public and will fail until they are set to public or sent as drafts. A TikTok connect can fail with `error=missing_tiktok_permissions` (with `missing_scopes`), `tiktok_account_mismatch`, `tiktok_publish_in_progress`, or `tiktok_account_already_connected`; none of them changes the existing account.",
 				"parameters": [
 					{
+						"name": "instagramLogin",
+						"in": "query",
+						"required": false,
+						"description": "Instagram only. Choose `instagram` for direct Instagram Login or `unified` for Unified Login with a Meta business portfolio. Omit to keep the existing login on reauthorization or use direct Instagram Login for new accounts. A new Unified Login connects all selected accounts. With accountId, only the matching account is updated. Returns 503 if Unified Login is unavailable.",
+						"schema": {
+							"type": "string",
+							"enum": ["instagram", "unified"]
+						}
+					},
+					{
 						"name": "profileId",
 						"in": "query",
 						"required": false,
@@ -1454,6 +1464,9 @@
 								}
 							}
 						}
+					},
+					"503": {
+						"description": "The requested Instagram login is unavailable."
 					},
 					"400": {
 						"$ref": "#/components/responses/BadRequest"
@@ -16851,6 +16864,11 @@
 					"defaultBoardName": {
 						"type": "string",
 						"description": "Default Pinterest board name. Present when Pinterest returned a name for the selected default board."
+					},
+					"instagramLogin": {
+						"type": "string",
+						"enum": ["instagram", "unified"],
+						"description": "Instagram only. The login used by this account."
 					},
 					"connectionLane": {
 						"type": "string",

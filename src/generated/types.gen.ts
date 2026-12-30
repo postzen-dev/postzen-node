@@ -968,6 +968,10 @@ export type Account = {
      */
     defaultBoardName?: string;
     /**
+     * Instagram only. The login used by this account.
+     */
+    instagramLogin?: 'instagram' | 'unified';
+    /**
      * TikTok only. `business` when the account is connected through PostZen's TikTok for Business app, which every new TikTok connection uses. Absent for a TikTok account connected earlier and for every other platform. The lane decides video privacy, comments, and insights; see the TikTok platform guide.
      */
     connectionLane?: 'business';
@@ -5284,6 +5288,10 @@ export type CreateConnectUrlData = {
     };
     query?: {
         /**
+         * Instagram only. Choose `instagram` for direct Instagram Login or `unified` for Unified Login with a Meta business portfolio. Omit to keep the existing login on reauthorization or use direct Instagram Login for new accounts. A new Unified Login connects all selected accounts. With accountId, only the matching account is updated. Returns 503 if Unified Login is unavailable.
+         */
+        instagramLogin?: 'instagram' | 'unified';
+        /**
          * PostZen profile id to attach a new account to. Required unless `accountId` is set; when both are set they must agree.
          */
         profileId?: string;
@@ -5328,6 +5336,10 @@ export type CreateConnectUrlErrors = {
      * Unexpected server error.
      */
     500: ErrorResponse;
+    /**
+     * The requested Instagram login is unavailable.
+     */
+    503: unknown;
 };
 
 export type CreateConnectUrlError = CreateConnectUrlErrors[keyof CreateConnectUrlErrors];
